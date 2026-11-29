@@ -5,28 +5,27 @@ import java.util.Map;
 import java.util.Optional;
 
 // skyblock blocks with their block strength, found by the minecraft block they look like
-// the gemstones changed on the alpha server in november 2026, both sets are kept until the change reaches everyone
 public enum BlockStrength {
-	RUBY("Ruby", 2300, 2500),
-	AMBER("Amber", 3000, 3000),
-	SAPPHIRE("Sapphire", 3000, 3000),
-	JADE("Jade", 3000, 3000),
-	AMETHYST("Amethyst", 3000, 3000),
-	OPAL("Opal", 3000, 3000),
-	TOPAZ("Topaz", 3800, 3500),
-	JASPER("Jasper", 4800, 4000),
-	ONYX("Onyx", 5200, 4000),
-	AQUAMARINE("Aquamarine", 5200, 4000),
-	CITRINE("Citrine", 5200, 4000),
-	PERIDOT("Peridot", 5200, 4000),
-	HARD_STONE("Hard Stone", 50, 50),
-	MITHRIL_GRAY("Mithril", 500, 500),
-	MITHRIL_GREEN("Mithril", 800, 800),
-	MITHRIL_BLUE("Mithril", 1500, 1500),
-	TITANIUM("Titanium", 2000, 2000),
-	UMBER("Umber", 5600, 5600),
-	TUNGSTEN("Tungsten", 5600, 5600),
-	GLACITE("Glacite", 6000, 6000);
+	RUBY("Ruby", 2300),
+	AMBER("Amber", 3000),
+	SAPPHIRE("Sapphire", 3000),
+	JADE("Jade", 3000),
+	AMETHYST("Amethyst", 3000),
+	OPAL("Opal", 3000),
+	TOPAZ("Topaz", 3800),
+	JASPER("Jasper", 4800),
+	ONYX("Onyx", 5200),
+	AQUAMARINE("Aquamarine", 5200),
+	CITRINE("Citrine", 5200),
+	PERIDOT("Peridot", 5200),
+	HARD_STONE("Hard Stone", 50),
+	MITHRIL_GRAY("Mithril", 500),
+	MITHRIL_GREEN("Mithril", 800),
+	MITHRIL_BLUE("Mithril", 1500),
+	TITANIUM("Titanium", 2000),
+	UMBER("Umber", 5600),
+	TUNGSTEN("Tungsten", 5600),
+	GLACITE("Glacite", 6000);
 
 	// minecraft block ids, without minecraft:, glass and its pane are the same gemstone
 	private static final Map<String, BlockStrength> BY_BLOCK = Map.ofEntries(
@@ -44,21 +43,19 @@ public enum BlockStrength {
 			Map.entry("packed_ice", GLACITE));
 
 	private final String title;
-	private final int live;
-	private final int alpha;
+	private final int strength;
 
-	BlockStrength(String title, int live, int alpha) {
+	BlockStrength(String title, int strength) {
 		this.title = title;
-		this.live = live;
-		this.alpha = alpha;
+		this.strength = strength;
 	}
 
 	public String title() {
 		return title;
 	}
 
-	public int strength(boolean alphaValues) {
-		return alphaValues ? alpha : live;
+	public int strength() {
+		return strength;
 	}
 
 	// hard stone breaks in one tick at half the speed of an ore

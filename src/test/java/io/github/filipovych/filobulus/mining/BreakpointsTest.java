@@ -39,7 +39,6 @@ class BreakpointsTest {
 	@Test
 	void glassAndPanesAreTheSameGemstone() {
 		assertEquals(BlockStrength.JASPER, BlockStrength.ofBlock("minecraft:magenta_stained_glass_pane").orElseThrow());
-		assertEquals(4800, BlockStrength.JASPER.strength(false));
-		assertEquals(4000, BlockStrength.JASPER.strength(true));
+		assertEquals(4800, BlockStrength.JASPER.strength());
 	}
 }

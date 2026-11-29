@@ -14,10 +14,6 @@ public final class MiningConfig {
 	@Comment("For the block you look at (or the shaft's gemstone): how many ticks it takes at your mining speed, and how much more speed the next breakpoint needs. Reads Mining Speed from the Stats widget of the tab list.")
 	public static boolean breakpoints = true;
 
-	@ConfigEntry(id = "alphaStrengths", translation = "filobulus.config.mining.alphaStrengths")
-	@Comment("Use the gemstone strengths of the Alpha server (November 2026: jasper 4,000, onyx 4,000, ruby 2,500). Switch on once that change reaches the main server.")
-	public static boolean alphaStrengths = false;
-
 	@ConfigEntry(id = "msbBonus", translation = "filobulus.config.mining.msbBonus")
 	@Comment("How much Mining Speed Boost adds for you, in percent: 200, 250 with an omelette or Center of the Mountain tier 2, 300 with both.")
 	@ConfigOption.Range(min = 100, max = 400)

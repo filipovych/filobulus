@@ -31,7 +31,6 @@ public final class BreakHud implements HudWidget {
 	// the last answer, worked out again only when the block or the speed changed
 	private BlockStrength lastBlock;
 	private int lastSpeed = -1;
-	private boolean lastAlpha;
 	private Content last;
 
 	@Override
@@ -60,18 +59,16 @@ public final class BreakHud implements HudWidget {
 			return Optional.empty();
 		}
 		int speed = watch.speedNow();
-		if (block.get() != lastBlock || speed != lastSpeed || MiningConfig.alphaStrengths != lastAlpha
-				|| last == null) {
+		if (block.get() != lastBlock || speed != lastSpeed || last == null) {
 			lastBlock = block.get();
 			lastSpeed = speed;
-			lastAlpha = MiningConfig.alphaStrengths;
 			last = panel(block.get(), speed, watch.speed().isPresent(), watch.msbActive());
 		}
 		return Optional.of(last);
 	}
 
 	private static Content panel(BlockStrength block, int speed, boolean known, boolean boosted) {
-		int strength = block.strength(MiningConfig.alphaStrengths);
+		int strength = block.strength();
 		List<Row> rows = new ArrayList<>();
 		if (!known) {
 			// the speed comes from the stats widget of the tab list
