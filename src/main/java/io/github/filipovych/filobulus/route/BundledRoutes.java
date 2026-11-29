@@ -38,7 +38,7 @@ public final class BundledRoutes {
 		LibraryRoute route = new LibraryRoute(text(entry, "id"), text(entry, "name"), CustomRoute.KEY, stops,
 				text(entry, "name"), text(entry, "author"), true);
 		return new CustomRoute(route, text(entry, "icon"), text(entry, "area"),
-				!entry.has("loop") || entry.get("loop").getAsBoolean(), false);
+				!entry.has("loop") || entry.get("loop").getAsBoolean(), true);
 	}
 
 	private static String text(JsonObject entry, String key) {

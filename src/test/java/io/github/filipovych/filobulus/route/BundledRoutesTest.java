@@ -21,7 +21,7 @@ class BundledRoutesTest {
 		assertEquals("littlefoot", glacite.icon());
 		assertTrue(glacite.loop());
 		assertTrue(glacite.bundled());
-		assertFalse(glacite.on());
+		assertTrue(glacite.on());
 		assertEquals(20, glacite.stops().size());
 		for (Waypoint stop : glacite.stops()) {
 			assertTrue(stop.aim().isPresent(), stop.label());

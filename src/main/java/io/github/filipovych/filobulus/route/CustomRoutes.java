@@ -45,12 +45,13 @@ public final class CustomRoutes {
 
 	// puts a route that ships with the mod in, its stops and name come from the mod
 	// what the player saved for it, the icon, the place, the loop and whether it is on, is kept
+	// a new one comes in the way it ships, but never over a route the player already uses there
 	public void bundle(CustomRoute bundled) {
 		Optional<CustomRoute> saved = byId(bundled.id());
 		routes.removeIf(route -> route.id().equals(bundled.id()));
 		CustomRoute route = saved
 				.map(kept -> new CustomRoute(bundled.route(), kept.icon(), kept.area(), kept.loop(), kept.on()))
-				.orElse(bundled);
+				.orElseGet(() -> bundled.withOn(bundled.on() && activeIn(bundled.area()).isEmpty()));
 		routes.add(0, route);
 	}
 

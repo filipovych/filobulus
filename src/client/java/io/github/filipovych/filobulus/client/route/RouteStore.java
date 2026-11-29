@@ -34,6 +34,7 @@ import net.minecraft.client.Minecraft;
 // the routes the player imported and what they picked on the routes screen, kept in config/filobulus/routes.json
 // the routes that ship with the mod are put in on every load, the file only keeps what the player set on them
 public final class RouteStore {
+	private static final int VERSION = 3;
 	private final Path file;
 	private final RouteLibrary library;
 	private final List<CustomRoute> bundled;
@@ -126,9 +127,11 @@ public final class RouteStore {
 			}
 			String active = root.has("profile") ? text(root, "profile") : RouteProfiles.FIRST;
 			apply.add(() -> profiles.restore(saved, active));
+			// up to version 2 the bundled routes started switched off, nobody found them
+			boolean bundledWereOff = !root.has("version") || root.get("version").getAsInt() < VERSION;
 			for (JsonElement element : array(root, "custom")) {
 				try {
-					readCustom(element.getAsJsonObject()).ifPresent(apply::add);
+					readCustom(element.getAsJsonObject(), bundledWereOff).ifPresent(apply::add);
 				} catch (RuntimeException | RouteFormatException e) {
 					FilobulusClient.LOGGER.warn("Skipped a route in {} that could not be read", file, e);
 				}
@@ -180,13 +183,15 @@ public final class RouteStore {
 		return choices;
 	}
 
-	private Optional<Runnable> readCustom(JsonObject entry) throws RouteFormatException {
+	private Optional<Runnable> readCustom(JsonObject entry, boolean bundledWereOff) throws RouteFormatException {
 		List<Waypoint> stops = CollectionCodec.stopsFromJson(entry.get("stops"));
 		if (stops.isEmpty()) {
 			return Optional.empty();
 		}
 		boolean loop = flag(entry, "loop").orElse(true);
-		boolean on = flag(entry, "on").orElse(false);
+		String id = text(entry, "id");
+		boolean on = flag(entry, "on").orElse(false)
+				|| bundledWereOff && bundled.stream().anyMatch(route -> route.id().equals(id));
 		return Optional.of(() -> {
 			CustomRoute route = custom.add(text(entry, "name"), text(entry, "author"), text(entry, "icon"),
 					text(entry, "area"), loop, stops, text(entry, "id"));
@@ -254,7 +259,7 @@ public final class RouteStore {
 		JsonObject active = new JsonObject();
 		active.addProperty("profile", profiles.active());
 		// one profile and one route per line, so the file can still be read and edited by hand
-		String text = "{\n\"version\": 2,\n\"profile\": " + active.get("profile")
+		String text = "{\n\"version\": " + VERSION + ",\n\"profile\": " + active.get("profile")
 				+ ",\n\"profiles\": [\n" + String.join(",\n", saved)
 				+ "\n],\n\"routes\": [\n" + String.join(",\n", routes)
 				+ "\n],\n\"custom\": [\n" + String.join(",\n", own) + "\n]\n}\n";

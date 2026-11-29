@@ -109,10 +109,17 @@ class CustomRoutesTest {
 		routes.replace(bundled.edited("Other", "Me", "coal", CustomRoute.TUNNELS, true));
 		assertEquals("Glacite Pickobulus", routes.byId("glacite_pickobulus").orElseThrow().name());
 		assertEquals(CustomRoute.TUNNELS, routes.byId("glacite_pickobulus").orElseThrow().area());
-		// one the file did not have comes in switched off
+		// one the file did not have comes in the way it ships
 		CustomRoutes fresh = new CustomRoutes();
-		fresh.bundle(new CustomRoute(shipped, "littlefoot", CustomRoute.TUNNELS, true, false));
-		assertFalse(fresh.all().get(0).on());
+		fresh.bundle(new CustomRoute(shipped, "littlefoot", CustomRoute.TUNNELS, true, true));
+		assertTrue(fresh.all().get(0).on());
+		// but not over a route of the player's own that is in use there
+		CustomRoutes busy = new CustomRoutes();
+		CustomRoute own = busy.add("Mine", "Me", "coal", CustomRoute.TUNNELS, true, List.of(new Waypoint(1, 2, 3, "a")), null);
+		busy.use(own.id(), true);
+		busy.bundle(new CustomRoute(shipped, "littlefoot", CustomRoute.TUNNELS, true, true));
+		assertFalse(busy.all().get(0).on());
+		assertTrue(busy.byId(own.id()).orElseThrow().on());
 	}
 
 	@Test
