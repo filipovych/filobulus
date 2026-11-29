@@ -9,12 +9,12 @@ import com.teamresourceful.resourcefulconfig.api.annotations.ConfigInfo;
 @Config(value = "filobulus", categories = {RoutesConfig.class, HudConfig.class, AlertsConfig.class, SoundsConfig.class, JournalConfig.class, CorpsesConfig.class, TrackerConfig.class, MiningConfig.class})
 @ConfigInfo(
 		title = "Filobulus",
-		description = "Endgame mining: Glacite Tunnels and Mineshafts.",
+		description = "Glacite Tunnels and Mineshafts.",
 		icon = "pickaxe",
 		links = {@ConfigInfo.Link(value = "https://github.com/filipovych/filobulus", icon = "github", text = "GitHub")})
 public final class FilobulusConfig {
 	@ConfigEntry(id = "enabled", translation = "filobulus.config.enabled")
-	@Comment("Master switch. Off means the mod does nothing.")
+	@Comment("Turns the whole mod on or off.")
 	public static boolean enabled = true;
 
 	private FilobulusConfig() {

@@ -11,19 +11,19 @@ import io.github.filipovych.filobulus.hud.HudAnchor;
 @ConfigInfo(title = "HUD", description = "Panels on screen. Move them with /filo hud.", icon = "layout-dashboard")
 public final class HudConfig {
 	@ConfigEntry(id = "routeHud", translation = "filobulus.config.hud.routeHud")
-	@Comment("One panel for mining. In a mineshaft: its type, the stop you are on and the time inside. In the Glacite Tunnels: your session.")
+	@Comment("In a mineshaft: its type, the current route stop and the time inside. In the Glacite Tunnels: shafts, pity and cold.")
 	public static boolean routeHud = true;
 
 	@ConfigEntry(id = "panel", translation = "filobulus.config.hud.panel")
-	@Comment("Draw a dark panel behind the text. Off shows only the text over the game.")
+	@Comment("Dark background behind HUD text.")
 	public static boolean panel = false;
 
 	@ConfigEntry(id = "splits", translation = "filobulus.config.hud.splits")
-	@Comment("Time your run of a shaft route against your best, from its first stop to its last.")
+	@Comment("Time shaft routes from first to last stop and compare with your best.")
 	public static boolean splits = true;
 
 	@ConfigEntry(id = "sessionHud", translation = "filobulus.config.hud.sessionHud")
-	@Comment("Add the shafts entered this session and since your last jasper one to the mining panel.")
+	@Comment("Show shafts entered this session and shafts since your last jasper on the mining panel.")
 	public static boolean sessionHud = true;
 
 	// where the route hud sits, changed by dragging it in /filo hud and not shown in the settings

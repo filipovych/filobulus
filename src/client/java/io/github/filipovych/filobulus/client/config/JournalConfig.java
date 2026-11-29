@@ -16,47 +16,47 @@ import java.time.ZoneId;
 import net.minecraft.client.Minecraft;
 
 @Category("journal")
-@ConfigInfo(title = "Journal", description = "A log of every mineshaft you enter.", icon = "book-open")
+@ConfigInfo(title = "Journal", description = "A log of the mineshafts you enter.", icon = "book-open")
 public final class JournalConfig {
 	@ConfigEntry(id = "journal", translation = "filobulus.config.journal.journal")
-	@Comment("Write every mineshaft you enter to the journal: its type, when, and how long you stayed.")
+	@Comment("Log every mineshaft you enter: type, time and how long you stayed.")
 	public static boolean journal = true;
 
 	@ConfigEntry(id = "party", translation = "filobulus.config.journal.party")
-	@Comment("Show the shafts you joined (found by someone else, you came in through their portal) on a Party tab of the journal, and mark them in its log. A shaft counts as joined when the portal line was not in your chat in the two minutes before.")
+	@Comment("Mark shafts someone else found and give them a Party tab in the journal. A shaft counts as joined when you got no portal message in the 2 minutes before entering.")
 	public static boolean party = true;
 
 	// a new id, the old "recap" was on by default and this one starts off
 	@ConfigEntry(id = "autoRecap", translation = "filobulus.config.journal.recap")
-	@Comment("When you leave a mineshaft, show a small card for a few seconds: what the shaft paid, the rate, the time and the corpses. /filo recap always opens the full recap. Move the card with /filo hud.")
+	@Comment("Show a small recap for a few seconds when you leave a mineshaft. /filo recap opens the full one.")
 	public static boolean recap = false;
 
 	@ConfigEntry(id = "recapSeconds", translation = "filobulus.config.journal.recapSeconds")
-	@Comment("How many seconds the small card stays.")
+	@Comment("How long the recap stays on screen.")
 	@ConfigOption.Range(min = 3, max = 30)
 	@ConfigOption.Slider
 	public static int recapSeconds = 10;
 
 	@ConfigEntry(id = "wrapped", translation = "filobulus.config.journal.wrapped")
-	@Comment("On the first start of a new month, say in chat that your Wrapped for the month before is ready. /filo wrapped works either way.")
+	@Comment("Chat message at the start of a month when last month's Wrapped is ready. /filo wrapped opens it any time.")
 	public static boolean wrapped = true;
 
 	@ConfigButton(title = "Shaft recap", text = "Open")
-	@Comment("The last shaft you were in, and the ones before it. Also at /filo recap.")
+	@Comment("Recap of your last shafts. Also /filo recap.")
 	public static final Runnable openRecap = () -> {
 		Minecraft minecraft = Minecraft.getInstance();
 		GameCompat.setScreen(minecraft, new RecapScreen(GameCompat.screen(minecraft), 0));
 	};
 
 	@ConfigButton(title = "Shaft journal", text = "Open")
-	@Comment("Every shaft you were in, with totals per shaft type. Also at /filo journal.")
+	@Comment("Every logged shaft, with totals per type. Also /filo journal.")
 	public static final Runnable openJournal = () -> {
 		Minecraft minecraft = Minecraft.getInstance();
 		GameCompat.setScreen(minecraft, new JournalScreen(GameCompat.screen(minecraft)));
 	};
 
 	@ConfigButton(title = "Wrapped", text = "Open")
-	@Comment("Your last full month of shafts, one card at a time. Also at /filo wrapped.")
+	@Comment("Summary of your last full month. Also /filo wrapped.")
 	public static final Runnable openWrapped = () -> {
 		Minecraft minecraft = Minecraft.getInstance();
 		GameCompat.setScreen(minecraft, new WrappedScreen(GameCompat.screen(minecraft), MonthlyWrapped.defaultMonth(

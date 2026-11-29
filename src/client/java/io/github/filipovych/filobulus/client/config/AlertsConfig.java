@@ -6,34 +6,34 @@ import com.teamresourceful.resourcefulconfig.api.annotations.ConfigEntry;
 import com.teamresourceful.resourcefulconfig.api.annotations.ConfigInfo;
 
 @Category("alerts")
-@ConfigInfo(title = "Alerts", description = "Big text in the middle of the screen. Move it with /filo hud, pick their sounds on the Sounds page.", icon = "bell")
+@ConfigInfo(title = "Alerts", description = "Big text alerts. Sounds are on the Sounds page.", icon = "bell")
 public final class AlertsConfig {
 	@ConfigEntry(id = "alerts", translation = "filobulus.config.alerts.alerts")
-	@Comment("Show alerts at all. Off silences every alert below.")
+	@Comment("Turns every alert below on or off.")
 	public static boolean alerts = true;
 
 	@ConfigEntry(id = "shaftType", translation = "filobulus.config.alerts.shaftType")
-	@Comment("When you enter a mineshaft, show its type in big letters. A jasper shaft, crystal or not, stays longer and has a sound.")
+	@Comment("Show the shaft type when you enter a mineshaft. Jasper stays longer and plays a sound.")
 	public static boolean shaftType = true;
 
 	@ConfigEntry(id = "jasperMoment", translation = "filobulus.config.alerts.jasperMoment")
-	@Comment("Make entering a jasper shaft an event: a gust of snow blows round the edges of the screen, frost creeps into the corners and JASPER shatters in. The middle of the screen stays clear. After 30 or more shafts without jasper it is bigger and says how dry it was. Needs the shaft type alert. The sound is the Jasper shaft one on the Sounds page.")
+	@Comment("A snow effect around the screen edges when you enter a jasper shaft. Bigger after 30 or more shafts without jasper. Needs the shaft type alert.")
 	public static boolean jasperMoment = true;
 
 	@ConfigEntry(id = "wisp", translation = "filobulus.config.alerts.wisp")
-	@Comment("Warn when your Will-o'-wisp has 10 seconds left and when it is gone, 5 minutes after you used it. /filo wisp starts the timer by hand, for a wisp someone else placed.")
+	@Comment("Warn when your Will-o'-wisp has 10 seconds left and when it is gone. /filo wisp starts the timer by hand.")
 	public static boolean wisp = true;
 
 	@ConfigEntry(id = "newBest", translation = "filobulus.config.alerts.newBest")
-	@Comment("Show a new best time on a shaft route in big letters.")
+	@Comment("Alert on a new best time for a shaft route.")
 	public static boolean newBest = true;
 
 	@ConfigEntry(id = "coldPotion", translation = "filobulus.config.alerts.coldPotion")
-	@Comment("In a jasper shaft, warn when Cold Resistance is not active and when it has 30 seconds left. Read from the Active Effects widget of your tab list (switch it on in /widgets), your sidebar, or the /effects menu after you opened it. When none of these shows your effects the mod can not know and stays quiet.")
+	@Comment("In a jasper shaft, warn when Cold Resistance is missing or has 30 seconds left. Needs the Active Effects widget in /tab, or open /effects once.")
 	public static boolean coldPotion = true;
 
 	@ConfigEntry(id = "portal", translation = "filobulus.config.alerts.portal")
-	@Comment("When you spawn a mineshaft, warn 5 seconds before its portal closes. The portal stays 30 seconds.")
+	@Comment("Warn 5 seconds before the portal of a shaft you spawned closes.")
 	public static boolean portal = true;
 
 	private AlertsConfig() {

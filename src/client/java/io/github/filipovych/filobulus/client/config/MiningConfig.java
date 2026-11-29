@@ -8,20 +8,20 @@ import com.teamresourceful.resourcefulconfig.api.annotations.ConfigOption;
 import io.github.filipovych.filobulus.hud.HudAnchor;
 
 @Category("mining")
-@ConfigInfo(title = "Mining", description = "Breakpoints, cold and pity. Most need a tab list widget switched on in /tab.", icon = "pickaxe")
+@ConfigInfo(title = "Mining", description = "Breakpoints, cold and pity. Most of it reads tab list widgets, switch them on in /tab.", icon = "pickaxe")
 public final class MiningConfig {
 	@ConfigEntry(id = "breakpoints", translation = "filobulus.config.mining.breakpoints")
-	@Comment("For the block you look at (or the shaft's gemstone): how many ticks it takes at your mining speed, and how much more speed the next breakpoint needs. Reads Mining Speed from the Stats widget of the tab list.")
+	@Comment("Ticks to break the block you look at (or the shaft's gemstone) at your mining speed, and the speed the next breakpoint needs. Needs Mining Speed on the Stats widget in /tab.")
 	public static boolean breakpoints = true;
 
 	@ConfigEntry(id = "msbBonus", translation = "filobulus.config.mining.msbBonus")
-	@Comment("How much Mining Speed Boost adds for you, in percent: 200, 250 with an omelette or Center of the Mountain tier 2, 300 with both.")
+	@Comment("Your Mining Speed Boost in percent, used for the \"With MSB\" row.")
 	@ConfigOption.Range(min = 100, max = 400)
 	@ConfigOption.Slider
 	public static int msbBonus = 200;
 
 	@ConfigEntry(id = "cold", translation = "filobulus.config.mining.cold")
-	@Comment("Show your cold on the mining panel with how long until 100 at the rate it is going up. Reads Cold from the sidebar.")
+	@Comment("Show your cold on the mining panel, with the time left until 100.")
 	public static boolean cold = true;
 
 	@ConfigEntry(id = "pity", translation = "filobulus.config.mining.pity")

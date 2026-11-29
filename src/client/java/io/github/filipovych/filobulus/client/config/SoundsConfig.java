@@ -11,14 +11,14 @@ import io.github.filipovych.filobulus.client.screen.SoundsScreen;
 import net.minecraft.client.Minecraft;
 
 @Category("sounds")
-@ConfigInfo(title = "Sounds", description = "What every alert and corpse tier plays, your own .ogg files too.", icon = "volume-2")
+@ConfigInfo(title = "Sounds", description = "Sounds for alerts and the corpse reveal. Your own .ogg files work too.", icon = "volume-2")
 public final class SoundsConfig {
 	@ConfigEntry(id = "sounds", translation = "filobulus.config.sounds.sounds")
-	@Comment("Play the sounds of alerts and the corpse reveal. Off keeps everything silent.")
+	@Comment("Turns every sound of the mod on or off.")
 	public static boolean sounds = true;
 
 	@ConfigButton(title = "Pick sounds", text = "Open")
-	@Comment("Pick the sound and the volume of every alert and every corpse tier. Also at /filo sounds.")
+	@Comment("Sound and volume for each alert and corpse tier. Also /filo sounds.")
 	public static final Runnable openSounds = () -> {
 		Minecraft minecraft = Minecraft.getInstance();
 		GameCompat.setScreen(minecraft, new SoundsScreen(GameCompat.screen(minecraft)));
