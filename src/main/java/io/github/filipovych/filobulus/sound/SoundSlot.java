@@ -8,7 +8,6 @@ public enum SoundSlot {
 	WISP_GONE("Will-o'-wisp gone", "Alerts", "pling"),
 	COLD_POTION("Cold potion", "Alerts", "bass"),
 	PORTAL("Shaft portal closing", "Alerts", "bell"),
-	ACHIEVEMENT("Achievement", "Alerts", "challenge"),
 	CORPSE_DIRT("Dirt", "Corpse reveal", "villager_no"),
 	CORPSE_GLACITE("Glacite", "Corpse reveal", "bass"),
 	CORPSE_RUBY("Ruby", "Corpse reveal", "xp"),

@@ -15,7 +15,6 @@ import io.github.filipovych.filobulus.client.config.TrackerConfig;
 import io.github.filipovych.filobulus.client.corpse.CrackHud;
 import io.github.filipovych.filobulus.client.detect.GameText;
 import io.github.filipovych.filobulus.client.hud.HudEditScreen;
-import io.github.filipovych.filobulus.client.screen.AchievementsScreen;
 import io.github.filipovych.filobulus.client.screen.JournalScreen;
 import io.github.filipovych.filobulus.client.screen.RecapScreen;
 import io.github.filipovych.filobulus.client.screen.RoutesScreen;
@@ -87,7 +86,6 @@ public final class FiloCommand {
 										FilobulusClient.journal().journal().visits(), ZoneId.systemDefault()).stream().map(YearMonth::toString), builder))
 								.executes(context -> wrapped(context, StringArgumentType.getString(context, "month")))))
 				.then(ClientCommands.literal("sounds").executes(FiloCommand::openSounds))
-				.then(ClientCommands.literal("achievements").executes(FiloCommand::openAchievements))
 				.then(ClientCommands.literal("profit")
 						.then(ClientCommands.literal("reset").executes(FiloCommand::resetProfit)))
 				.then(ClientCommands.literal("debug").executes(FiloCommand::debug));
@@ -158,12 +156,6 @@ public final class FiloCommand {
 	private static int openSounds(CommandContext<FabricClientCommandSource> context) {
 		Minecraft minecraft = Minecraft.getInstance();
 		minecraft.schedule(() -> GameCompat.setScreen(minecraft, new SoundsScreen(null)));
-		return 1;
-	}
-
-	private static int openAchievements(CommandContext<FabricClientCommandSource> context) {
-		Minecraft minecraft = Minecraft.getInstance();
-		minecraft.schedule(() -> GameCompat.setScreen(minecraft, new AchievementsScreen(null)));
 		return 1;
 	}
 

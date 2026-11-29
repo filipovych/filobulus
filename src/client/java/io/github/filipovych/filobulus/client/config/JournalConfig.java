@@ -8,7 +8,6 @@ import com.teamresourceful.resourcefulconfig.api.annotations.ConfigInfo;
 import com.teamresourceful.resourcefulconfig.api.annotations.ConfigOption;
 import io.github.filipovych.filobulus.client.FilobulusClient;
 import io.github.filipovych.filobulus.client.compat.GameCompat;
-import io.github.filipovych.filobulus.client.screen.AchievementsScreen;
 import io.github.filipovych.filobulus.client.screen.JournalScreen;
 import io.github.filipovych.filobulus.client.screen.RecapScreen;
 import io.github.filipovych.filobulus.client.screen.WrappedScreen;
@@ -38,10 +37,6 @@ public final class JournalConfig {
 	@ConfigOption.Slider
 	public static int recapSeconds = 10;
 
-	@ConfigEntry(id = "achievements", translation = "filobulus.config.journal.achievements")
-	@Comment("Unlock achievements from what the journal logs. What you earn while this is off is unlocked quietly when you switch it back on.")
-	public static boolean achievements = true;
-
 	@ConfigEntry(id = "wrapped", translation = "filobulus.config.journal.wrapped")
 	@Comment("On the first start of a new month, say in chat that your Wrapped for the month before is ready. /filo wrapped works either way.")
 	public static boolean wrapped = true;
@@ -58,13 +53,6 @@ public final class JournalConfig {
 	public static final Runnable openJournal = () -> {
 		Minecraft minecraft = Minecraft.getInstance();
 		GameCompat.setScreen(minecraft, new JournalScreen(GameCompat.screen(minecraft)));
-	};
-
-	@ConfigButton(title = "Achievements", text = "Open")
-	@Comment("Every achievement, what it takes and how far along you are. Also at /filo achievements.")
-	public static final Runnable openAchievements = () -> {
-		Minecraft minecraft = Minecraft.getInstance();
-		GameCompat.setScreen(minecraft, new AchievementsScreen(GameCompat.screen(minecraft)));
 	};
 
 	@ConfigButton(title = "Wrapped", text = "Open")

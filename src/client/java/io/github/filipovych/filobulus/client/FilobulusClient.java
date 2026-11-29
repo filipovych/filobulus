@@ -1,7 +1,6 @@
 package io.github.filipovych.filobulus.client;
 
 import com.teamresourceful.resourcefulconfig.api.loader.Configurator;
-import io.github.filipovych.filobulus.client.achievement.AchievementWatch;
 import io.github.filipovych.filobulus.client.alert.ColdWatch;
 import io.github.filipovych.filobulus.client.alert.JasperHud;
 import io.github.filipovych.filobulus.client.alert.PortalWatch;
@@ -65,7 +64,6 @@ public final class FilobulusClient implements ClientModInitializer {
 	private static MiningWatch mining;
 	private static SoundBoard sounds;
 	private static ColdWatch cold;
-	private static AchievementWatch achievements;
 	private static RouteSelector selector;
 	private static RouteTracker tracker;
 
@@ -114,8 +112,6 @@ public final class FilobulusClient implements ClientModInitializer {
 
 		sounds = new SoundBoard(dir.resolve("sounds.json"), dir.resolve("sounds"));
 		sounds.load();
-		achievements = new AchievementWatch(dir.resolve("achievements.json"));
-		achievements.load();
 		cold = new ColdWatch();
 		PortalWatch portal = new PortalWatch();
 		portal.register();
@@ -141,7 +137,6 @@ public final class FilobulusClient implements ClientModInitializer {
 			Guard.run("profit", () -> profit.tick(minecraft));
 			Guard.run("cold", () -> cold.tick(minecraft));
 			Guard.run("portal", () -> portal.tick(minecraft));
-			Guard.run("achievements", () -> achievements.tick(minecraft));
 			Guard.run("mining", () -> mining.tick(minecraft));
 			Guard.run("wrapped", () -> wrapped.tick(minecraft));
 			Guard.run("jasper moment", JasperHud::tick);
@@ -196,10 +191,6 @@ public final class FilobulusClient implements ClientModInitializer {
 
 	public static ColdWatch cold() {
 		return cold;
-	}
-
-	public static AchievementWatch achievements() {
-		return achievements;
 	}
 
 	public static MiningWatch mining() {

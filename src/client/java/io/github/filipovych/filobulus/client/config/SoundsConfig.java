@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
 @ConfigInfo(title = "Sounds", description = "What every alert and corpse tier plays, your own .ogg files too.", icon = "volume-2")
 public final class SoundsConfig {
 	@ConfigEntry(id = "sounds", translation = "filobulus.config.sounds.sounds")
-	@Comment("Play the sounds of alerts, achievements and the corpse reveal. Off keeps everything silent.")
+	@Comment("Play the sounds of alerts and the corpse reveal. Off keeps everything silent.")
 	public static boolean sounds = true;
 
 	@ConfigButton(title = "Pick sounds", text = "Open")
