@@ -9,7 +9,6 @@ import io.github.filipovych.filobulus.client.alert.JasperHud;
 import io.github.filipovych.filobulus.client.compat.GameCompat;
 import io.github.filipovych.filobulus.client.corpse.CrackHud;
 import io.github.filipovych.filobulus.client.journal.RecapHud;
-import io.github.filipovych.filobulus.client.mining.BreakHud;
 import io.github.filipovych.filobulus.client.profit.ProfitHud;
 import io.github.filipovych.filobulus.hud.HudPlacement;
 import java.util.IdentityHashMap;
@@ -25,7 +24,7 @@ import net.minecraft.resources.Identifier;
 
 // every panel the mod puts on screen, drawn under the chat
 public final class Hud {
-	public static final List<HudWidget> WIDGETS = List.of(new RouteHud(), new ProfitHud(), new BreakHud(),
+	public static final List<HudWidget> WIDGETS = List.of(new RouteHud(), new ProfitHud(),
 			new RecapHud(), new AlertHud(), new CrackHud(), new JasperHud());
 
 	// the rectangle a widget covers on screen, scale applied

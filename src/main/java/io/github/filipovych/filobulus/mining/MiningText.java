@@ -15,8 +15,6 @@ public final class MiningText {
 	// tab list, pity widget, "Glacite Mineshafts: 1,234/2,000"
 	private static final Pattern PITY = Pattern.compile("^Glacite Mineshafts: ([\\d,]{1,7})/([\\d,]{1,7})$");
 	private static final Pattern PROFILE = Pattern.compile("^Profile ID: ([0-9a-fA-F-]{32,36})$");
-	// tab list stats widget, "Mining Speed: ⸕1,234"
-	private static final Pattern SPEED = Pattern.compile("^Mining Speed: [^\\d]{0,3}([\\d,]{1,9})$");
 
 	private MiningText() {
 	}
@@ -46,10 +44,6 @@ public final class MiningText {
 	public static Optional<String> profileId(String chat) {
 		Matcher matcher = PROFILE.matcher(chat.strip());
 		return matcher.matches() ? Optional.of(matcher.group(1).replace("-", "").toLowerCase(Locale.ROOT)) : Optional.empty();
-	}
-
-	public static OptionalInt miningSpeed(List<String> tab) {
-		return first(tab, SPEED);
 	}
 
 	private static OptionalInt first(List<String> lines, Pattern pattern) {

@@ -10,7 +10,6 @@ class MiningTextTest {
 	void readsTheSidebarAndTheTabList() {
 		assertEquals(23, MiningText.cold(List.of("Glacite Tunnels", "Cold: -23❄")).getAsInt());
 		assertEquals(1234, MiningText.pity(List.of(" Glacite Mineshafts: 1,234/2,000")).orElseThrow().now());
-		assertEquals(3410, MiningText.miningSpeed(List.of(" Mining Speed: ⸕3,410")).getAsInt());
 	}
 
 	@Test
