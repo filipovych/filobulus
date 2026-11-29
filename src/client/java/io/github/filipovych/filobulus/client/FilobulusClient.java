@@ -144,8 +144,8 @@ public final class FilobulusClient implements ClientModInitializer {
 			Hud.tick();
 		});
 		ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> {
-			shaftLog.close();
-			profit.close();
+			Guard.run("shaft log close", shaftLog::close);
+			Guard.run("profit close", profit::close);
 		});
 		LevelRenderEvents.BEFORE_GIZMOS.register(RouteRenderer::draw);
 		Hud.register();
