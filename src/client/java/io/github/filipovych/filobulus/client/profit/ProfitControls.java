@@ -20,7 +20,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
-// while an inventory is open, a few small buttons under the profit panel: the period, the price and a reset
+// while an inventory is open, two small buttons under the profit panel: the price and a reset
 // the way skysoft does it, only our own panel is touched and the clicks never reach the inventory
 public final class ProfitControls {
 	private static final int HEIGHT = 12;
@@ -94,8 +94,8 @@ public final class ProfitControls {
 		int screenWidth = minecraft.getWindow().getGuiScaledWidth();
 		int y = box.top() + box.height() + GAP;
 		boolean sure = System.currentTimeMillis() - resetAskedAt < CONFIRM_MILLIS;
-		List<String> labels = List.of(TrackerConfig.period.toString(), TrackerConfig.price.toString(), sure ? "Sure?" : "Reset");
-		List<Runnable> actions = List.of(ProfitControls::nextPeriod, ProfitControls::nextPrice, () -> reset(sure));
+		List<String> labels = List.of(TrackerConfig.price.toString(), sure ? "Sure?" : "Reset");
+		List<Runnable> actions = List.of(ProfitControls::nextPrice, () -> reset(sure));
 		int total = -GAP;
 		for (String label : labels) {
 			total += font.width(label) + 8 + GAP;
@@ -105,15 +105,10 @@ public final class ProfitControls {
 		x = Math.max(0, Math.min(x, screenWidth - total));
 		for (int i = 0; i < labels.size(); i++) {
 			int width = font.width(labels.get(i)) + 8;
-			buttons.add(new Button(x, y, width, labels.get(i), i == 2 ? RESET : TEXT, actions.get(i)));
+			buttons.add(new Button(x, y, width, labels.get(i), i == labels.size() - 1 ? RESET : TEXT, actions.get(i)));
 			x += width + GAP;
 		}
 		return buttons;
-	}
-
-	private static void nextPeriod() {
-		TrackerConfig.Period[] all = TrackerConfig.Period.values();
-		TrackerConfig.period = all[(TrackerConfig.period.ordinal() + 1) % all.length];
 	}
 
 	private static void nextPrice() {
@@ -121,7 +116,7 @@ public final class ProfitControls {
 		TrackerConfig.price = all[(TrackerConfig.price.ordinal() + 1) % all.length];
 	}
 
-	// the first click asks, a second one within a few seconds clears the period on show
+	// the first click asks, a second one within a few seconds starts the tracker over
 	private static void reset(boolean sure) {
 		if (!sure) {
 			resetAskedAt = System.currentTimeMillis();

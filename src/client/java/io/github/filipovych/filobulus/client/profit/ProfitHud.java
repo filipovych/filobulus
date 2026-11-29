@@ -113,8 +113,7 @@ public final class ProfitHud implements HudWidget {
 	}
 
 	private static Content panel(List<Row> rows) {
-		String period = TrackerConfig.period == TrackerConfig.Period.ALL_TIME ? ", all time" : "";
-		return new Content(ProfitIcons.coins(), "Mining profit" + period, GOLD, rows);
+		return new Content(ProfitIcons.coins(), "Mining profit", GOLD, rows);
 	}
 
 	// the sacks say Flawed Jasper Gemstone, on a narrow panel the last word is only in the way

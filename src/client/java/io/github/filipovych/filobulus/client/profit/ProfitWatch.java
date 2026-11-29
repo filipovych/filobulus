@@ -56,13 +56,13 @@ public final class ProfitWatch {
 
 	private final ProfitStore base;
 	private ProfitStore store;
-	// the skyblock profile the all time total belongs to, empty until the join line said
+	// the skyblock profile the total belongs to, empty until the join line said
 	private String profile = "";
 	private final BazaarPrices prices;
 	private final ItemCatalog catalog = new ItemCatalog();
 	private final Map<String, String> names = new ConcurrentHashMap<>();
-	private final ProfitTotals session = new ProfitTotals();
-	private final ProfitTotals allTime;
+	// kept between game starts, per profile, until it is reset by hand
+	private final ProfitTotals totals;
 	private final ProfitLedger ledger;
 	// what the inventory held at the last look, null when the next look only takes stock
 	private Map<String, Long> held;
@@ -87,19 +87,19 @@ public final class ProfitWatch {
 	private double z;
 	private float yaw;
 	private float pitch;
-	// the shaft we are in and what the session held when we got in
+	// the shaft we are in and what the total held when we got in
 	private long shaftAt;
 	private Map<String, Long> atShaftStart = Map.of();
-	// what the shaft had already paid when the session was reset in it
+	// what the shaft had already paid when the tracker was reset in it
 	private long shaftBase;
 
 	public ProfitWatch(ProfitStore store, BazaarPrices prices) {
 		this.base = store;
 		this.store = store;
 		this.prices = prices;
-		allTime = store.load(names);
-		savedVersion = allTime.version();
-		ledger = new ProfitLedger(List.of(session, allTime));
+		totals = store.load(names);
+		savedVersion = totals.version();
+		ledger = new ProfitLedger(totals);
 	}
 
 	public void register() {
@@ -116,7 +116,7 @@ public final class ProfitWatch {
 	}
 
 	public ProfitTotals totals() {
-		return TrackerConfig.period == TrackerConfig.Period.SESSION ? session : allTime;
+		return totals;
 	}
 
 	// true while the tracker counts, the panel shows then
@@ -124,7 +124,7 @@ public final class ProfitWatch {
 		return active;
 	}
 
-	// the join line said which skyblock profile we are on, each keeps its own all time total
+	// the join line said which skyblock profile we are on, each keeps its own total
 	// the first profile seen takes over what was counted before profiles were known
 	public void profile(String id) {
 		if (id.equals(profile)) {
@@ -133,13 +133,13 @@ public final class ProfitWatch {
 		ProfitStore next = base.forProfile(id);
 		boolean adopt = profile.isEmpty() && !next.exists();
 		// nothing counted before the join line is no reason to write profit.json again
-		boolean nothingYet = profile.isEmpty() && allTime.isEmpty();
+		boolean nothingYet = profile.isEmpty() && totals.isEmpty();
 		if (!adopt) {
 			if (!nothingYet) {
 				save();
 			}
-			allTime.replaceWith(next.load(names));
-			savedVersion = allTime.version();
+			totals.replaceWith(next.load(names));
+			savedVersion = totals.version();
 		}
 		profile = id;
 		store = next;
@@ -149,15 +149,13 @@ public final class ProfitWatch {
 		}
 	}
 
-	// /filo profit reset, forgets what the period on show has counted
+	// /filo profit reset, starts counting over, the shaft we are in keeps what it paid so far
 	public void reset() {
-		if (totals() == session && shaftAt != 0) {
-			shaftBase += Math.round(ProfitValue.since(session.items(), atShaftStart, this::price).coins());
+		if (shaftAt != 0) {
+			shaftBase += Math.round(ProfitValue.since(totals.items(), atShaftStart, this::price).coins());
 		}
-		totals().clear();
-		if (totals() == session) {
-			atShaftStart = session.items();
-		}
+		totals.clear();
+		atShaftStart = totals.items();
 		save();
 	}
 
@@ -177,7 +175,7 @@ public final class ProfitWatch {
 	}
 
 	public ProfitValue value() {
-		return ProfitValue.of(totals().items(), this::price).plus(totals().corpseCoins());
+		return ProfitValue.of(totals.items(), this::price).plus(totals.corpseCoins());
 	}
 
 	// a corpse was opened, coins is its loot with the key taken off, the items are not counted again when they arrive
@@ -188,12 +186,12 @@ public final class ProfitWatch {
 	}
 
 	public long activeMillis() {
-		return totals().activeMillis(System.currentTimeMillis(), pause());
+		return totals.activeMillis(System.currentTimeMillis(), pause());
 	}
 
 	// true while the clock stands still because nothing happened for a while
 	public boolean paused() {
-		return totals().paused(System.currentTimeMillis(), pause());
+		return totals.paused(System.currentTimeMillis(), pause());
 	}
 
 	// only the shots tool uses this, it puts a gain in so the panel has something to show
@@ -214,7 +212,7 @@ public final class ProfitWatch {
 		if (!active) {
 			held = null;
 			// sack lines still count for a bit after leaving, those get saved here
-			if (allTime.version() != savedVersion && now - savedAt > SAVE_MILLIS) {
+			if (totals.version() != savedVersion && now - savedAt > SAVE_MILLIS) {
 				save();
 			}
 			return;
@@ -247,7 +245,7 @@ public final class ProfitWatch {
 		if (ticks % SHAFT_INTERVAL == 0 || (open != null && open.enteredAt() != shaftAt)) {
 			shaft();
 		}
-		if (ticks % SLOW_INTERVAL == 0 && allTime.version() != savedVersion && now - savedAt > SAVE_MILLIS) {
+		if (ticks % SLOW_INTERVAL == 0 && totals.version() != savedVersion && now - savedAt > SAVE_MILLIS) {
 			save();
 		}
 	}
@@ -266,15 +264,15 @@ public final class ProfitWatch {
 
 	// the game is closing
 	public void close() {
-		if (allTime.version() != savedVersion) {
+		if (totals.version() != savedVersion) {
 			save();
 		}
 	}
 
 	private void save() {
-		savedVersion = allTime.version();
+		savedVersion = totals.version();
 		savedAt = System.currentTimeMillis();
-		store.save(allTime, names, allTime.activeMillis(savedAt, pause()));
+		store.save(totals, names, totals.activeMillis(savedAt, pause()));
 	}
 
 	private static long pause() {
@@ -410,14 +408,14 @@ public final class ProfitWatch {
 		ShaftVisit open = FilobulusClient.shaftLog().open();
 		if (open != null && open.enteredAt() != shaftAt) {
 			shaftAt = open.enteredAt();
-			atShaftStart = session.items();
+			atShaftStart = totals.items();
 			shaftBase = 0;
 		}
 		// after leaving it goes on for a moment, the last sack message of a shaft comes late and the journal still takes it
 		if (shaftAt == 0) {
 			return;
 		}
-		ProfitValue mined = ProfitValue.since(session.items(), atShaftStart, this::price);
+		ProfitValue mined = ProfitValue.since(totals.items(), atShaftStart, this::price);
 		FilobulusClient.shaftLog().mined(shaftBase + Math.round(mined.coins()));
 	}
 }

@@ -28,7 +28,7 @@ public final class ProfitLedger {
 		}
 	}
 
-	private final List<ProfitTotals> totals;
+	private final ProfitTotals totals;
 	// taken out of the sacks, waiting to show up in the inventory
 	private final List<Move> leftSacks = new ArrayList<>();
 	// taken out of the inventory with a menu open, waiting to show up in the sacks
@@ -51,8 +51,8 @@ public final class ProfitLedger {
 	private long saleUntil;
 	private long pause = 60_000;
 
-	public ProfitLedger(List<ProfitTotals> totals) {
-		this.totals = List.copyOf(totals);
+	public ProfitLedger(ProfitTotals totals) {
+		this.totals = totals;
 	}
 
 	// how long the clock keeps running after the last gain, mining or move
@@ -62,16 +62,12 @@ public final class ProfitLedger {
 
 	// the player is mining or moving, the clock keeps running even when no gain came in for a while
 	public void active(long now) {
-		for (ProfitTotals each : totals) {
-			each.active(now, pause);
-		}
+		totals.active(now, pause);
 	}
 
 	// moves the clocks on, once a tick is enough
 	public void tick(long now) {
-		for (ProfitTotals each : totals) {
-			each.tick(now, pause);
-		}
+		totals.tick(now, pause);
 	}
 
 	// a trade line we can not tie to an item, it costs no loot but items leaving the sacks are no craft for a minute
@@ -119,9 +115,7 @@ public final class ProfitLedger {
 				fromCorpse.add(new Move(item.getKey(), now, left, false));
 			}
 		}
-		for (ProfitTotals each : totals) {
-			each.corpse(coins, now, pause);
-		}
+		totals.corpse(coins, now, pause);
 	}
 
 	// a pristine or compact line, the drop counts now and not half a minute later with the sack message
@@ -317,9 +311,7 @@ public final class ProfitLedger {
 		if (amount == 0) {
 			return;
 		}
-		for (ProfitTotals each : totals) {
-			each.add(id, amount, now, pause, since);
-		}
+		totals.add(id, amount, now, pause, since);
 	}
 
 	private void prune(long now) {

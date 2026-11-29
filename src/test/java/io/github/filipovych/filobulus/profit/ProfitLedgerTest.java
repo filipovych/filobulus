@@ -19,22 +19,19 @@ class ProfitLedgerTest {
 	private static final String FINE = "FINE_RUBY_GEM";
 
 	private ProfitTotals session;
-	private ProfitTotals allTime;
 	private ProfitLedger ledger;
 
 	@BeforeEach
 	void setUp() {
 		session = new ProfitTotals();
-		allTime = new ProfitTotals(Map.of(JASPER, 1000L), 0);
-		ledger = new ProfitLedger(List.of(session, allTime));
+		ledger = new ProfitLedger(session);
 	}
 
 	@Test
-	void whatLandsInTheSacksOrTheInventoryIsAGainForEveryTotal() {
+	void whatLandsInTheSacksOrTheInventoryIsAGain() {
 		ledger.sack(JASPER, 64, SECOND);
 		ledger.inventory(GLACITE, 3, 2 * SECOND, true);
 		assertEquals(Map.of(JASPER, 64L, GLACITE, 3L), session.items());
-		assertEquals(Map.of(JASPER, 1064L, GLACITE, 3L), allTime.items());
 	}
 
 	@Test
@@ -123,12 +120,11 @@ class ProfitLedgerTest {
 	}
 
 	@Test
-	void clearingATotalLeavesTheOtherOneAlone() {
+	void clearingStartsOver() {
 		ledger.sack(JASPER, 64, SECOND);
 		session.clear();
 		assertTrue(session.isEmpty());
 		assertEquals(0, session.activeMillis(2 * SECOND, 60 * SECOND));
-		assertEquals(Map.of(JASPER, 1064L), allTime.items());
 	}
 
 	@Test

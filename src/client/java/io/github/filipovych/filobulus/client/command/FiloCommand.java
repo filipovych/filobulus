@@ -11,7 +11,6 @@ import io.github.filipovych.filobulus.client.alert.Alerts;
 import io.github.filipovych.filobulus.client.alert.JasperHud;
 import io.github.filipovych.filobulus.client.compat.GameCompat;
 import io.github.filipovych.filobulus.client.config.FilobulusConfig;
-import io.github.filipovych.filobulus.client.config.TrackerConfig;
 import io.github.filipovych.filobulus.client.corpse.CrackHud;
 import io.github.filipovych.filobulus.client.detect.GameText;
 import io.github.filipovych.filobulus.client.hud.HudEditScreen;
@@ -188,10 +187,10 @@ public final class FiloCommand {
 		return 1;
 	}
 
-	// starts the profit tracker over, for the period it shows
+	// starts the profit tracker over
 	private static int resetProfit(CommandContext<FabricClientCommandSource> context) {
 		FilobulusClient.profit().reset();
-		say(context, "Profit tracker reset (" + TrackerConfig.period + ").");
+		say(context, "Profit tracker reset.");
 		return 1;
 	}
 

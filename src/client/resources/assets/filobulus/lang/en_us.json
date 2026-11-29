@@ -15,7 +15,6 @@
 	"filobulus.config.hud.sessionHud": "Session rows",
 	"filobulus.config.tracker.profit": "Profit tracker",
 	"filobulus.config.tracker.price": "Price",
-	"filobulus.config.tracker.period": "Period",
 	"filobulus.config.tracker.lines": "Items listed",
 	"filobulus.config.tracker.pause": "Pause after",
 	"filobulus.config.tracker.hideEmpty": "Hide while empty",

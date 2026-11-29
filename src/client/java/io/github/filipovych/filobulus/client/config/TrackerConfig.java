@@ -26,22 +26,6 @@ public final class TrackerConfig {
 		}
 	}
 
-	public enum Period {
-		SESSION("Session"),
-		ALL_TIME("All time");
-
-		private final String title;
-
-		Period(String title) {
-			this.title = title;
-		}
-
-		@Override
-		public String toString() {
-			return title;
-		}
-	}
-
 	@ConfigEntry(id = "profit", translation = "filobulus.config.tracker.profit")
 	@Comment("Count the ores and gemstones you gain on the mining islands, from your sack messages and your inventory, and show what they sell for at the bazaar. Corpses count once they are opened, with the key taken off. /filo profit reset starts over.")
 	public static boolean profit = true;
@@ -49,10 +33,6 @@ public final class TrackerConfig {
 	@ConfigEntry(id = "price", translation = "filobulus.config.tracker.price")
 	@Comment("The price an item is valued at: what the bazaar pays at once, what a sell order would get, or what an NPC pays. NPC downloads Hypixel's public item list once for its prices.")
 	public static Price price = Price.INSTANT_SELL;
-
-	@ConfigEntry(id = "period", translation = "filobulus.config.tracker.period")
-	@Comment("Session is since the game was started or since the last reset. All time is kept between sessions, per profile.")
-	public static Period period = Period.SESSION;
 
 	@ConfigEntry(id = "lines", translation = "filobulus.config.tracker.lines")
 	@Comment("How many items are listed above the total, the most valuable first. 0 shows only the total.")

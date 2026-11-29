@@ -12,7 +12,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-// the all time totals of the profit tracker and the names of the items in them, config/filobulus/profit.json
+// the totals of the profit tracker and the names of the items in them, config/filobulus/profit.json
 public final class ProfitStore {
 	private final Path file;
 
@@ -20,7 +20,7 @@ public final class ProfitStore {
 		this.file = file;
 	}
 
-	// the all time total of one skyblock profile has a file of its own
+	// the total of one skyblock profile has a file of its own
 	public ProfitStore forProfile(String id) {
 		return new ProfitStore(file.resolveSibling("profit-" + id + ".json"));
 	}
