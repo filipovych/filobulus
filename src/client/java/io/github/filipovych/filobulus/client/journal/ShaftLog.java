@@ -25,6 +25,7 @@ import net.minecraft.client.Minecraft;
 public final class ShaftLog {
 	private final JournalStore store;
 	private static final int CORPSE_INTERVAL = 20;
+	private static final long ANNOUNCE_MILLIS = 15_000;
 
 	private final VisitTracker visits = new VisitTracker();
 	private final ShaftJoin join = new ShaftJoin();
@@ -48,8 +49,21 @@ public final class ShaftLog {
 				join.portal(System.currentTimeMillis());
 			} else if (ShaftPortal.warped(line)) {
 				join.warp(System.currentTimeMillis());
+			} else if (ShaftPortal.entrant(line).filter(Minecraft.getInstance().getUser().getName()::equalsIgnoreCase).isPresent()) {
+				cameIn(System.currentTimeMillis());
 			}
 		}));
+	}
+
+	// the shaft announced us coming in, so it was open before us
+	// the line can come a moment before or after the tab list says mineshaft
+	private void cameIn(long now) {
+		ShaftVisit open = visits.open();
+		if (open != null && now - open.enteredAt() <= ANNOUNCE_MILLIS) {
+			write(visits.joined());
+		} else {
+			join.warp(now);
+		}
 	}
 
 	// when the last portal line was read, 0 for never, for /filo debug

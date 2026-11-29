@@ -15,7 +15,20 @@ class ShaftPortalTest {
 	}
 
 	@Test
+	void theOneComingIntoAnOpenShaftIsRead() {
+		assertEquals("Filipovych", ShaftPortal.entrant(" ⛏ Filipovych entered the mineshaft!").orElseThrow());
+		assertEquals("Some_1", ShaftPortal.entrant("Some_1 entered the mineshaft!").orElseThrow());
+		assertEquals("Some_1", ShaftPortal.entrant(" ✦ [VIP] Some_1 entered the mineshaft!").orElseThrow());
+		assertTrue(ShaftPortal.entrant("[MVP+] Filipovych entered Glacite Mineshafts!").isEmpty());
+		assertTrue(ShaftPortal.entrant("Party > [MVP+] Someone: ⛏ Filipovych entered the mineshaft!").isEmpty());
+	}
+
+	@Test
 	void theSpawnLineMayBeWordedALittleDifferently() {
+		// skyhanni puts the pity behind the line
+		assertTrue(ShaftPortal.spawned("WOW! You found a Glacite Mineshaft portal! (1652)"));
+		assertFalse(ShaftPortal.spawned("MINESHAFT! A Mineshaft portal spawned nearby!"));
+		assertFalse(ShaftPortal.spawned("[SkyOcean] Mineshaft Pity | You found a mineshaft after 1652/2000 Pity!"));
 		assertTrue(ShaftPortal.spawned(" WOW! You found a Glacite shaft portal! "));
 		assertFalse(ShaftPortal.spawned("You found a Suspicious Scrap!"));
 	}
