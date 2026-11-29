@@ -41,9 +41,8 @@ public final class TrackerConfig {
 	public static int lines = 6;
 
 	@ConfigEntry(id = "pause", translation = "filobulus.config.tracker.pause")
-	@Comment("Seconds without activity before the timer pauses, so breaks do not lower coins per hour.")
-	@ConfigOption.Range(min = 10, max = 600)
-	@ConfigOption.Slider
+	@Comment("Seconds without activity before the timer pauses, so breaks do not lower coins per hour. 10 to 60.")
+	@ConfigOption.Range(min = 10, max = 60)
 	public static int pause = 30;
 
 	@ConfigEntry(id = "hideEmpty", translation = "filobulus.config.tracker.hideEmpty")

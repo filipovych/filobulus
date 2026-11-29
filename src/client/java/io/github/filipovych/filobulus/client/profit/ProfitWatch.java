@@ -284,7 +284,8 @@ public final class ProfitWatch {
 	}
 
 	private static long pause() {
-		return TrackerConfig.pause * 1000L;
+		// a settings file from before the range was 10 to 60 can hold more
+		return Math.clamp(TrackerConfig.pause, 10, 60) * 1000L;
 	}
 
 	// the mining islands, the tunnels and the shafts are known from the mod's own location read
