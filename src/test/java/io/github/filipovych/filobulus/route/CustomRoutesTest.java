@@ -120,6 +120,12 @@ class CustomRoutesTest {
 		busy.bundle(new CustomRoute(shipped, "littlefoot", CustomRoute.TUNNELS, true, true));
 		assertFalse(busy.all().get(0).on());
 		assertTrue(busy.byId(own.id()).orElseThrow().on());
+		// a dwarven mines route shows in the tunnels too
+		CustomRoutes mines = new CustomRoutes();
+		CustomRoute dwarven = mines.add("Mines", "Me", "coal", "Dwarven Mines", true, STOPS, null);
+		mines.use(dwarven.id(), true);
+		mines.bundle(new CustomRoute(shipped, "littlefoot", CustomRoute.TUNNELS, true, true));
+		assertFalse(mines.all().get(0).on());
 	}
 
 	@Test

@@ -51,8 +51,14 @@ public final class CustomRoutes {
 		routes.removeIf(route -> route.id().equals(bundled.id()));
 		CustomRoute route = saved
 				.map(kept -> new CustomRoute(bundled.route(), kept.icon(), kept.area(), kept.loop(), kept.on()))
-				.orElseGet(() -> bundled.withOn(bundled.on() && activeIn(bundled.area()).isEmpty()));
+				.orElseGet(() -> bundled.withOn(bundled.on() && !shownIn(bundled.area())));
 		routes.add(0, route);
+	}
+
+	// true when a route of the player's already shows in that place, a dwarven mines route shows in the tunnels too
+	public boolean shownIn(String area) {
+		List<String> places = CustomRoute.TUNNELS.equalsIgnoreCase(area) ? List.of(area, "Dwarven Mines") : List.of(area);
+		return activeIn(places).isPresent();
 	}
 
 	// only one route is in use per area, switching one on switches the others of that area off

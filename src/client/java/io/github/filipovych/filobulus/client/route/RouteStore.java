@@ -38,6 +38,8 @@ public final class RouteStore {
 	private final Path file;
 	private final RouteLibrary library;
 	private final List<CustomRoute> bundled;
+	// the file is from before the bundled routes shipped switched on
+	private boolean bundledWereOff;
 	private final RouteProfiles profiles = new RouteProfiles();
 	private final CustomRoutes custom = new CustomRoutes();
 	private boolean readOnly;
@@ -93,6 +95,14 @@ public final class RouteStore {
 			read();
 		}
 		bundled.forEach(custom::bundle);
+		if (bundledWereOff) {
+			// switched on once by the update, but never over a route the player already uses there
+			for (CustomRoute route : bundled) {
+				if (!custom.shownIn(custom.byId(route.id()).orElse(route).area())) {
+					custom.use(route.id(), true);
+				}
+			}
+		}
 	}
 
 	// the whole file is read before anything goes into the live lists, so a bad file leaves them empty
@@ -128,10 +138,10 @@ public final class RouteStore {
 			String active = root.has("profile") ? text(root, "profile") : RouteProfiles.FIRST;
 			apply.add(() -> profiles.restore(saved, active));
 			// up to version 2 the bundled routes started switched off, nobody found them
-			boolean bundledWereOff = !root.has("version") || root.get("version").getAsInt() < VERSION;
+			bundledWereOff = !root.has("version") || root.get("version").getAsInt() < VERSION;
 			for (JsonElement element : array(root, "custom")) {
 				try {
-					readCustom(element.getAsJsonObject(), bundledWereOff).ifPresent(apply::add);
+					readCustom(element.getAsJsonObject()).ifPresent(apply::add);
 				} catch (RuntimeException | RouteFormatException e) {
 					FilobulusClient.LOGGER.warn("Skipped a route in {} that could not be read", file, e);
 				}
@@ -183,15 +193,13 @@ public final class RouteStore {
 		return choices;
 	}
 
-	private Optional<Runnable> readCustom(JsonObject entry, boolean bundledWereOff) throws RouteFormatException {
+	private Optional<Runnable> readCustom(JsonObject entry) throws RouteFormatException {
 		List<Waypoint> stops = CollectionCodec.stopsFromJson(entry.get("stops"));
 		if (stops.isEmpty()) {
 			return Optional.empty();
 		}
 		boolean loop = flag(entry, "loop").orElse(true);
-		String id = text(entry, "id");
-		boolean on = flag(entry, "on").orElse(false)
-				|| bundledWereOff && bundled.stream().anyMatch(route -> route.id().equals(id));
+		boolean on = flag(entry, "on").orElse(false);
 		return Optional.of(() -> {
 			CustomRoute route = custom.add(text(entry, "name"), text(entry, "author"), text(entry, "icon"),
 					text(entry, "area"), loop, stops, text(entry, "id"));
