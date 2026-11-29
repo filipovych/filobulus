@@ -81,9 +81,13 @@ public final class CorpseWatch {
 		if (CorpsesConfig.reveal) {
 			verdict.ifPresent(CrackHud::play);
 		}
+		// without a price for the key the tracker leaves the corpse alone and its loot counts as it arrives
+		if (verdict.isEmpty() && loot.type().keyId().isPresent()) {
+			loot = null;
+			return;
+		}
 		// the profit tracker counts the corpse as one gain, its items are not counted again when they reach the sacks
-		double profit = verdict.map(CorpseVerdict::profit)
-				.orElse(loot.type().keyId().isPresent() ? 0 : CorpseVerdict.worth(loot, prices));
+		double profit = verdict.map(CorpseVerdict::profit).orElseGet(() -> CorpseVerdict.worth(loot, prices));
 		List<Map.Entry<String, Long>> items = new ArrayList<>();
 		for (CorpseLoot.Reward reward : loot.rewards()) {
 			CorpseItems.id(reward.name()).ifPresent(id -> items.add(Map.entry(id, reward.amount())));
