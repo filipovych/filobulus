@@ -67,9 +67,9 @@ class MonthlyWrappedTest {
 		assertEquals(8_000_000, day.number());
 		assertEquals("Tue 3 Nov, 1 shaft", day.line());
 
-		Card favourite = card(wrapped, Kind.FAVOURITE).orElseThrow();
-		assertEquals("Ruby 1", favourite.value());
-		assertEquals("3 of your 6 shafts", favourite.line());
+		Card common = card(wrapped, Kind.MOST_COMMON).orElseThrow();
+		assertEquals("Ruby", common.value());
+		assertEquals("3 of your 6 shafts", common.line());
 
 		Card types = card(wrapped, Kind.CORPSE_TYPES).orElseThrow();
 		assertEquals(9, types.number());
@@ -81,6 +81,15 @@ class MonthlyWrappedTest {
 		assertEquals("Compared with October", versus.title());
 		assertEquals("+308%", versus.value());
 		assertEquals("more coins than October's 2.5M", versus.line());
+	}
+
+	@Test
+	void crystalShaftsAreCountedByTheirOwnType() {
+		List<ShaftVisit> visits = List.of(visit(at(11, 2, 10), "RUBY_C", 0, 0, ""), visit(at(11, 2, 11), "ONYX_C", 0, 0, ""),
+				visit(at(11, 2, 12), "JASP_C", 0, 0, ""), visit(at(11, 2, 13), "TOPA_1", 0, 0, ""), visit(at(11, 2, 14), "TOPA_1", 0, 0, ""));
+		Card common = card(MonthlyWrapped.of(visits, NOVEMBER, at(12, 2, 12), LISBON), Kind.MOST_COMMON).orElseThrow();
+		assertEquals("Topaz", common.value());
+		assertEquals("2 of your 5 shafts", common.line());
 	}
 
 	@Test
@@ -102,7 +111,7 @@ class MonthlyWrappedTest {
 	void cardsWithNothingToSayAreLeftOut() {
 		List<ShaftVisit> quiet = List.of(new ShaftVisit(at(11, 4, 10), "RUBY_1", 0, 0), new ShaftVisit(at(11, 4, 11), "", 0, 0));
 		MonthlyWrapped wrapped = MonthlyWrapped.of(quiet, NOVEMBER, at(12, 1, 0), LISBON);
-		assertEquals(List.of(Kind.SHAFTS, Kind.DRY, Kind.FAVOURITE), wrapped.cards().stream().map(Card::kind).toList());
+		assertEquals(List.of(Kind.SHAFTS, Kind.DRY, Kind.MOST_COMMON), wrapped.cards().stream().map(Card::kind).toList());
 		assertEquals("all on one day", wrapped.cards().get(0).line());
 		assertTrue(MonthlyWrapped.of(quiet, YearMonth.of(2026, 9), at(12, 1, 0), LISBON).cards().isEmpty());
 	}

@@ -2,7 +2,6 @@ package io.github.filipovych.filobulus.journal;
 
 import io.github.filipovych.filobulus.corpse.CoinText;
 import io.github.filipovych.filobulus.corpse.CorpseType;
-import io.github.filipovych.filobulus.shaft.ShaftLayout;
 import io.github.filipovych.filobulus.shaft.ShaftType;
 import java.time.Instant;
 import java.time.YearMonth;
@@ -10,8 +9,10 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 // one calendar month of the journal as cards, shown one at a time like a year in review
 // a card that would have nothing to say is left out, a month without shafts has none
@@ -20,7 +21,7 @@ public record MonthlyWrapped(YearMonth month, int shafts, List<Card> cards) {
 	private static final DateTimeFormatter WEEKDAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
 
 	public enum Kind {
-		SHAFTS, TIME, JASPER, COINS, BEST_SHAFT, BEST_DAY, DRY, FAVOURITE, CORPSE_TYPES, VERSUS
+		SHAFTS, TIME, JASPER, COINS, BEST_SHAFT, BEST_DAY, DRY, MOST_COMMON, CORPSE_TYPES, VERSUS
 	}
 
 	public enum Unit {
@@ -114,11 +115,7 @@ public record MonthlyWrapped(YearMonth month, int shafts, List<Card> cards) {
 		}
 		addDry(cards, inMonth, YearMonth.from(Instant.ofEpochMilli(now).atZone(zone)).equals(month), zone);
 
-		stats.groups().stream().filter(group -> !group.key().isEmpty()).findFirst().ifPresent(group -> {
-			String title = ShaftLayout.byKey(group.key()).map(ShaftLayout::title).orElse(group.key());
-			cards.add(new Card(Kind.FAVOURITE, "Favourite shaft", Unit.TEXT, group.shafts(), title,
-					group.shafts() + " of your " + plural(stats.shafts(), "shaft"), group.key(), List.of()));
-		});
+		addMostCommon(cards, inMonth);
 
 		int[] byType = stats.corpses().lootedByType();
 		if (stats.corpses().looted() > 0) {
@@ -134,6 +131,28 @@ public record MonthlyWrapped(YearMonth month, int shafts, List<Card> cards) {
 
 		addVersus(cards, stats, JournalStats.of(within(visits, month.minusMonths(1), zone)), month.minusMonths(1));
 		return new MonthlyWrapped(month, inMonth.size(), cards);
+	}
+
+	// counted by type code, so every crystal shaft is its own and they do not add up to one that always wins
+	private static void addMostCommon(List<Card> cards, List<ShaftVisit> inMonth) {
+		Map<String, Integer> counts = new LinkedHashMap<>();
+		for (ShaftVisit visit : inMonth) {
+			if (visit.type().isPresent()) {
+				counts.merge(visit.code(), 1, Integer::sum);
+			}
+		}
+		String top = "";
+		for (Map.Entry<String, Integer> count : counts.entrySet()) {
+			if (top.isEmpty() || count.getValue() > counts.get(top)) {
+				top = count.getKey();
+			}
+		}
+		if (top.isEmpty()) {
+			return;
+		}
+		String name = ShaftType.parse(top).map(ShaftType::displayName).orElse(top);
+		cards.add(new Card(Kind.MOST_COMMON, "Most common shaft", Unit.TEXT, counts.get(top), name,
+				counts.get(top) + " of your " + plural(inMonth.size(), "shaft"), top, List.of()));
 	}
 
 	// only the shafts of this month count, a streak that started the month before starts again at the 1st
