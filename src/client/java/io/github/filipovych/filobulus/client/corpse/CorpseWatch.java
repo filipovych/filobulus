@@ -81,17 +81,24 @@ public final class CorpseWatch {
 		if (CorpsesConfig.reveal) {
 			verdict.ifPresent(CrackHud::play);
 		}
+		List<Map.Entry<String, Long>> items = new ArrayList<>();
+		for (CorpseLoot.Reward reward : loot.rewards()) {
+			CorpseItems.id(reward.name()).ifPresent(id -> items.add(Map.entry(id, reward.amount())));
+		}
+		boolean keyed = loot.type().keyId().isPresent();
+		if (keyed && !TrackerConfig.keyedCorpses) {
+			// a bad key would drag the rate of the mining down, so neither the key nor the loot is on the tracker
+			FilobulusClient.profit().corpseLeftOut(items);
+			loot = null;
+			return;
+		}
 		// without a price for the key the tracker leaves the corpse alone and its loot counts as it arrives
-		if (verdict.isEmpty() && loot.type().keyId().isPresent()) {
+		if (verdict.isEmpty() && keyed) {
 			loot = null;
 			return;
 		}
 		// the profit tracker counts the corpse as one gain, its items are not counted again when they reach the sacks
 		double profit = verdict.map(CorpseVerdict::profit).orElseGet(() -> CorpseVerdict.worth(loot, prices));
-		List<Map.Entry<String, Long>> items = new ArrayList<>();
-		for (CorpseLoot.Reward reward : loot.rewards()) {
-			CorpseItems.id(reward.name()).ifPresent(id -> items.add(Map.entry(id, reward.amount())));
-		}
 		FilobulusClient.profit().corpse(profit - warp, items);
 		loot = null;
 	}

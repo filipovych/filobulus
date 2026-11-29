@@ -187,6 +187,13 @@ public final class ProfitWatch {
 		}
 	}
 
+	// a corpse that is kept off the tracker, its loot is not counted when it arrives
+	public void corpseLeftOut(List<Map.Entry<String, Long>> items) {
+		if (active) {
+			ledger.corpseLeftOut(items, System.currentTimeMillis());
+		}
+	}
+
 	public long activeMillis() {
 		return totals.activeMillis(System.currentTimeMillis(), pause());
 	}

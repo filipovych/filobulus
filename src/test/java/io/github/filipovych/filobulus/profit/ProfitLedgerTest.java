@@ -148,6 +148,15 @@ class ProfitLedgerTest {
 	}
 
 	@Test
+	void aCorpseLeftOutCountsNothing() {
+		ledger.corpseLeftOut(List.of(Map.entry(JASPER, 2L)), SECOND);
+		ledger.sack(JASPER, 2, SECOND + 500);
+		assertEquals(0, session.corpses());
+		assertEquals(0, session.corpseCoins());
+		assertTrue(session.items().isEmpty());
+	}
+
+	@Test
 	void corpseLootCountsOnceAsTheCorpse() {
 		ledger.corpse(2_000_000, List.of(Map.entry(JASPER, 2L)), SECOND);
 		ledger.sack(JASPER, 2, 2 * SECOND);

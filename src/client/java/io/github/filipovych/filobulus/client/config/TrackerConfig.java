@@ -27,12 +27,16 @@ public final class TrackerConfig {
 	}
 
 	@ConfigEntry(id = "profit", translation = "filobulus.config.tracker.profit")
-	@Comment("Track ores, gemstones and corpse loot (key cost taken off) on the mining islands. Kept between game starts until you reset it with /filo profit reset or the Reset button under the panel while an inventory is open.")
+	@Comment("Track ores, gemstones and corpse loot on the mining islands. Kept between game starts until you reset it with /filo profit reset or the Reset button under the panel while an inventory is open.")
 	public static boolean profit = true;
 
 	@ConfigEntry(id = "price", translation = "filobulus.config.tracker.price")
 	@Comment("Which price items are valued at.")
 	public static Price price = Price.INSTANT_SELL;
+
+	@ConfigEntry(id = "keyedCorpses", translation = "filobulus.config.tracker.keyedCorpses")
+	@Comment("Count tungsten, umber and vanguard corpses, their loot with the key cost taken off. Off, only lapis corpses count, so a bad key does not pull Per hour down. The journal and the recap have every corpse either way.")
+	public static boolean keyedCorpses = false;
 
 	@ConfigEntry(id = "lines", translation = "filobulus.config.tracker.lines")
 	@Comment("How many items to list, most valuable first. 0 shows only the total.")

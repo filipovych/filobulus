@@ -105,6 +105,16 @@ public final class ProfitLedger {
 
 	// a corpse was opened, its coins count once and its items do not count again when they arrive
 	public void corpse(double coins, List<Map.Entry<String, Long>> items, long now) {
+		claim(items, now);
+		totals.corpse(coins, now, pause);
+	}
+
+	// a corpse the tracker does not count, its items must not count either when they arrive
+	public void corpseLeftOut(List<Map.Entry<String, Long>> items, long now) {
+		claim(items, now);
+	}
+
+	private void claim(List<Map.Entry<String, Long>> items, long now) {
 		prune(now);
 		for (Map.Entry<String, Long> item : items) {
 			long left = item.getValue();
@@ -122,7 +132,6 @@ public final class ProfitLedger {
 				fromCorpse.add(new Move(item.getKey(), now, left, false));
 			}
 		}
-		totals.corpse(coins, now, pause);
 	}
 
 	// a pristine or compact line, the drop counts now and not half a minute later with the sack message
