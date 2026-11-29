@@ -68,9 +68,16 @@ public final class ProfitTotals {
 		activity(now, pause, now);
 	}
 
-	// the player is busy without gaining anything, mining or moving, the clock keeps running but nothing is added
+	// the player is mining without gaining anything, the clock keeps running but nothing is added
 	public void active(long now, long pause) {
 		activity(now, pause, now);
+	}
+
+	// walking or looking around keeps a running clock going, it does not start one
+	public void moving(long now, long pause) {
+		if (counting && now - lastActivity <= pause) {
+			activity(now, pause, now);
+		}
 	}
 
 	// moves the clock on, called often so the time on show grows smoothly

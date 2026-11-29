@@ -49,7 +49,7 @@ public final class ProfitWatch {
 	private static final long SAVE_MILLIS = 60_000;
 	// while warping the tab list has no island for a few seconds, the tracker stays up that long
 	private static final long WARP_MILLIS = 20_000;
-	// mining and moving keep the clock running, the ledger is told at most this often
+	// mining starts the clock and moving keeps it running, the ledger is told at most this often
 	private static final long ACTIVE_MILLIS = 1000;
 	// the last sack message adds up the half minute before it, it still counts a little after leaving
 	private static final long LATE_SACKS_MILLIS = 30_000;
@@ -232,9 +232,15 @@ public final class ProfitWatch {
 			settledAt = now + SETTLE_MILLIS;
 		}
 		boolean mining = minecraft.gameMode != null && minecraft.gameMode.isDestroying();
-		if ((moved(player) || mining) && now - activeAt >= ACTIVE_MILLIS) {
+		boolean moved = moved(player);
+		if ((moved || mining) && now - activeAt >= ACTIVE_MILLIS) {
 			activeAt = now;
-			ledger.active(now);
+			// arriving on an island is moving too, so only mining starts the clock
+			if (mining) {
+				ledger.active(now);
+			} else {
+				ledger.moving(now);
+			}
 		}
 		if (player.containerMenu != player.inventoryMenu) {
 			menuSeen = true;

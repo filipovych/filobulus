@@ -62,9 +62,14 @@ public final class ProfitLedger {
 		pause = millis;
 	}
 
-	// the player is mining or moving, the clock keeps running even when no gain came in for a while
+	// the player is mining, the clock keeps running even when no gain came in for a while
 	public void active(long now) {
 		totals.active(now, pause);
+	}
+
+	// the player is moving, that keeps the clock running but does not start it
+	public void moving(long now) {
+		totals.moving(now, pause);
 	}
 
 	// moves the clocks on, once a tick is enough

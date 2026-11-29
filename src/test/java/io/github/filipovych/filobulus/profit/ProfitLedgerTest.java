@@ -272,6 +272,21 @@ class ProfitLedgerTest {
 	}
 
 	@Test
+	void movingKeepsTheClockRunningButDoesNotStartIt() {
+		ledger.pause(60 * SECOND);
+		ledger.moving(0);
+		ledger.moving(10 * SECOND);
+		assertEquals(0, session.activeMillis(10 * SECOND, 60 * SECOND));
+		ledger.active(20 * SECOND);
+		ledger.moving(70 * SECOND);
+		assertEquals(80 * SECOND, session.activeMillis(100 * SECOND, 60 * SECOND));
+		// after a break moving does not start it again
+		ledger.moving(300 * SECOND);
+		assertTrue(session.paused(300 * SECOND, 60 * SECOND));
+		assertEquals(110 * SECOND, session.activeMillis(300 * SECOND, 60 * SECOND));
+	}
+
+	@Test
 	void aCompactorOutputListedBeforeItsInputInOneLookCountsOnce() {
 		ledger.inventory("ROUGH_RUBY_GEM", 80, SECOND, true);
 		Map<String, Long> look = new LinkedHashMap<>();
