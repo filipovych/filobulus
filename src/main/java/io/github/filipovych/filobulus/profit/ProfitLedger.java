@@ -11,6 +11,8 @@ public final class ProfitLedger {
 	private static final long WINDOW = 60_000;
 	// the loot of a corpse can reach the inventory a moment before its chat block is read
 	private static final long CORPSE_EARLY = 5000;
+	// a lagging server sends the sack message late, so a drop said in chat waits longer for it
+	private static final long SAID_WINDOW = 120_000;
 
 	private static final class Move {
 		final String id;
@@ -318,7 +320,7 @@ public final class ProfitLedger {
 		for (List<Move> moves : List.of(leftSacks, leftInventory, arrived, fromCorpse, said, used, made, bought, sold)) {
 			for (Iterator<Move> each = moves.iterator(); each.hasNext();) {
 				Move move = each.next();
-				if (move.amount <= 0 || now - move.at > WINDOW) {
+				if (move.amount <= 0 || now - move.at > (moves == said ? SAID_WINDOW : WINDOW)) {
 					each.remove();
 				}
 			}
