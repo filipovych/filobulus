@@ -15,6 +15,19 @@ class ShaftPortalTest {
 	}
 
 	@Test
+	void theSpawnLineMayBeWordedALittleDifferently() {
+		assertTrue(ShaftPortal.spawned(" WOW! You found a Glacite shaft portal! "));
+		assertFalse(ShaftPortal.spawned("You found a Suspicious Scrap!"));
+	}
+
+	@Test
+	void aPartyWarpIsKnown() {
+		assertTrue(ShaftPortal.warped("Party Leader, [MVP+] Someone, summoned you to their server."));
+		assertFalse(ShaftPortal.warped("Party > Someone: he summoned you to their server"));
+		assertFalse(ShaftPortal.warped(null));
+	}
+
+	@Test
 	void theWarningComesOnceBeforeThePortalCloses() {
 		ShaftPortal portal = new ShaftPortal();
 		assertEquals(ShaftPortal.Event.NONE, portal.poll(0, 5000));

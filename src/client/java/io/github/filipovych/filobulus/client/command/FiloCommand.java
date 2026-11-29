@@ -225,6 +225,9 @@ public final class FiloCommand {
 		List<String> lines = new ArrayList<>();
 		lines.add("location: " + location.area() + location.shaft().map(type -> " " + type.code()).orElse(""));
 		lines.add("stops left: " + FilobulusClient.tracker().upcoming().size());
+		long portal = FilobulusClient.shaftLog().portalSeenAt();
+		lines.add("portal line: " + (portal == 0 ? "not seen since the game started"
+				: "seen " + (System.currentTimeMillis() - portal) / 1000 + " s ago"));
 		for (String line : GameText.tabLines(minecraft)) {
 			if (line.contains("Area")) {
 				lines.add("tab: " + line);

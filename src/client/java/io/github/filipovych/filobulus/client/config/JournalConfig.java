@@ -23,7 +23,7 @@ public final class JournalConfig {
 	public static boolean journal = true;
 
 	@ConfigEntry(id = "party", translation = "filobulus.config.journal.party")
-	@Comment("Mark shafts someone else found and give them a Party tab in the journal. A shaft counts as joined when you got no portal message in the 2 minutes before entering.")
+	@Comment("Mark shafts someone else found and give them a Party tab in the journal. A shaft counts as joined when the party leader warped you in, or when you entered without finding its portal yourself.")
 	public static boolean party = true;
 
 	// a new id, the old "recap" was on by default and this one starts off

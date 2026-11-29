@@ -7,8 +7,10 @@ import org.junit.jupiter.api.Test;
 
 class ShaftJoinTest {
 	@Test
-	void aShaftWithoutThePortalLineIsJoined() {
-		assertTrue(new ShaftJoin().joined(1_000_000));
+	void withoutAnyPortalLineYetNothingIsJoined() {
+		ShaftJoin join = new ShaftJoin();
+		assertFalse(join.joined(1_000_000));
+		assertFalse(join.joined(2_000_000));
 	}
 
 	@Test
@@ -34,6 +36,26 @@ class ShaftJoinTest {
 		assertFalse(join.joined(1_010_000));
 		// out again and into a party member's shaft a minute later
 		assertTrue(join.joined(1_070_000));
+	}
+
+	@Test
+	void aWarpIsJoinedEvenBeforeAnyPortalLine() {
+		ShaftJoin join = new ShaftJoin();
+		join.warp(1_000_000);
+		assertTrue(join.joined(1_002_000));
+		// the warp is used up, the next shaft says nothing
+		assertFalse(join.joined(1_300_000));
+	}
+
+	@Test
+	void theLaterOfPortalAndWarpCounts() {
+		ShaftJoin join = new ShaftJoin();
+		join.portal(1_000_000);
+		join.warp(1_010_000);
+		assertTrue(join.joined(1_012_000));
+		join.warp(2_000_000);
+		join.portal(2_030_000);
+		assertFalse(join.joined(2_040_000));
 	}
 
 	@Test

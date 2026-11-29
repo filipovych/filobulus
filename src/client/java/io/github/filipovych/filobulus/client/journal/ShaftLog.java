@@ -40,10 +40,21 @@ public final class ShaftLog {
 	// only the one who found a shaft gets the portal line, so it tells our shafts from joined ones
 	public void register() {
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> Guard.run("shaft log chat", () -> {
-			if (!overlay && FilobulusConfig.enabled && ShaftPortal.spawned(LocationParser.stripColor(message.getString()))) {
+			if (overlay || !FilobulusConfig.enabled) {
+				return;
+			}
+			String line = LocationParser.stripColor(message.getString());
+			if (ShaftPortal.spawned(line)) {
 				join.portal(System.currentTimeMillis());
+			} else if (ShaftPortal.warped(line)) {
+				join.warp(System.currentTimeMillis());
 			}
 		}));
+	}
+
+	// when the last portal line was read, 0 for never, for /filo debug
+	public long portalSeenAt() {
+		return join.portalSeenAt();
 	}
 
 	public void tick(Minecraft minecraft) {
