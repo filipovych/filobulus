@@ -69,6 +69,15 @@ public final class GameText {
 		return sidebar;
 	}
 
+	// the heading of the sidebar, SKYBLOCK on skyblock, empty when there is none
+	public static String sidebarTitle(Minecraft minecraft) {
+		if (minecraft.level == null) {
+			return "";
+		}
+		Objective objective = minecraft.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
+		return objective == null ? "" : LocationParser.stripColor(objective.getDisplayName().getString());
+	}
+
 	private static List<String> readSidebar(Minecraft minecraft) {
 		if (minecraft.level == null) {
 			return List.of();

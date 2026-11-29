@@ -12,6 +12,7 @@ import io.github.filipovych.filobulus.client.config.SoundsConfig;
 import io.github.filipovych.filobulus.client.corpse.BazaarPrices;
 import io.github.filipovych.filobulus.client.corpse.CorpseWatch;
 import io.github.filipovych.filobulus.client.corpse.CrackHud;
+import io.github.filipovych.filobulus.client.detect.SetupWatch;
 import io.github.filipovych.filobulus.client.hud.Hud;
 import io.github.filipovych.filobulus.client.journal.JournalStore;
 import io.github.filipovych.filobulus.client.journal.ShaftLog;
@@ -128,6 +129,8 @@ public final class FilobulusClient implements ClientModInitializer {
 		mining = new MiningWatch();
 		mining.register();
 		WrappedNotice wrapped = new WrappedNotice(dir.resolve("wrapped.txt"));
+		SetupWatch setup = new SetupWatch();
+		setup.register();
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			Guard.run("route tracker", () -> tracker.tick(minecraft));
 			Guard.run("shaft log", () -> shaftLog.tick(minecraft));
@@ -139,6 +142,7 @@ public final class FilobulusClient implements ClientModInitializer {
 			Guard.run("portal", () -> portal.tick(minecraft));
 			Guard.run("mining", () -> mining.tick(minecraft));
 			Guard.run("wrapped", () -> wrapped.tick(minecraft));
+			Guard.run("setup", () -> setup.tick(minecraft));
 			Guard.run("jasper moment", JasperHud::tick);
 			Guard.run("corpse reveal", CrackHud::tick);
 			Hud.tick();

@@ -2,6 +2,7 @@
 	"filobulus.config.mining.cold": "Cold forecast",
 	"filobulus.config.mining.pity": "Pity row",
 	"filobulus.config.enabled": "Enabled",
+	"filobulus.config.setupHints": "Setup hints",
 	"filobulus.config.routes.showRoutes": "Show routes",
 	"filobulus.config.routes.reach": "Stop reach",
 	"filobulus.config.routes.skipAhead": "Skip ahead",

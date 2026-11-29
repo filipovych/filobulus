@@ -17,6 +17,10 @@ public final class FilobulusConfig {
 	@Comment("Turns the whole mod on or off.")
 	public static boolean enabled = true;
 
+	@ConfigEntry(id = "setupHints", translation = "filobulus.config.setupHints")
+	@Comment("Say once in chat when something the mod reads is switched off: chat, the Area or Frozen Corpses tab widget, sack notifications.")
+	public static boolean setupHints = true;
+
 	private FilobulusConfig() {
 	}
 }
