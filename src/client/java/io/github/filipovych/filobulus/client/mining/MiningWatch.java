@@ -3,7 +3,6 @@ package io.github.filipovych.filobulus.client.mining;
 import io.github.filipovych.filobulus.client.FilobulusClient;
 import io.github.filipovych.filobulus.client.Guard;
 import io.github.filipovych.filobulus.client.config.FilobulusConfig;
-import io.github.filipovych.filobulus.client.config.MiningConfig;
 import io.github.filipovych.filobulus.client.detect.GameText;
 import io.github.filipovych.filobulus.detect.LocationParser;
 import io.github.filipovych.filobulus.mining.BlockStrength;
@@ -104,11 +103,9 @@ public final class MiningWatch {
 				.flatMap(material -> BlockStrength.ofGem(material.name()));
 	}
 
-	// the tab list speed, with mining speed boost added while it runs
-	// unverified whether the tab list already has the boost in, the owner can check
+	// the tab list speed, it already has mining speed boost in while that runs
 	public int speedNow() {
-		int base = speed.orElse(0);
-		return msbActive() ? Math.round(base * (1 + MiningConfig.msbBonus / 100f)) : base;
+		return speed.orElse(0);
 	}
 
 	public OptionalInt speed() {
