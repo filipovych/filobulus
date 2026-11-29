@@ -44,14 +44,4 @@ public final class Breakpoints {
 	private static int instamine(int strength, boolean plain) {
 		return (plain ? 30 : 60) * strength + 1;
 	}
-
-	// ping gliding: the server breaks the block that many ticks after it got our start, so a swap sent from
-	// tick ticks lands after the break, the block only shows gone about a ping later and that is the end of the window
-	public static int glideEnd(int ticks, int pingMillis) {
-		return ticks + pingTicks(pingMillis);
-	}
-
-	public static int pingTicks(int pingMillis) {
-		return (int) Math.ceil(Math.max(0, pingMillis) / 50d);
-	}
 }

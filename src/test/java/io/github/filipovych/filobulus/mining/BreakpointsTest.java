@@ -37,13 +37,6 @@ class BreakpointsTest {
 	}
 
 	@Test
-	void theGlideWindowRunsFromTheBreakUntilThePingIsOver() {
-		assertEquals(24, Breakpoints.glideEnd(20, 200));
-		assertEquals(20, Breakpoints.glideEnd(20, 0));
-		assertEquals(3, Breakpoints.pingTicks(101));
-	}
-
-	@Test
 	void glassAndPanesAreTheSameGemstone() {
 		assertEquals(BlockStrength.JASPER, BlockStrength.ofBlock("minecraft:magenta_stained_glass_pane").orElseThrow());
 		assertEquals(4800, BlockStrength.JASPER.strength(false));

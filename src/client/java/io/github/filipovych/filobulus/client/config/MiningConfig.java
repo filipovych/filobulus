@@ -24,10 +24,6 @@ public final class MiningConfig {
 	@ConfigOption.Slider
 	public static int msbBonus = 200;
 
-	@ConfigEntry(id = "swapCue", translation = "filobulus.config.mining.swapCue")
-	@Comment("Ping gliding: a small cue near the crosshair from the tick the server breaks the block, before you see it go, so you can move to the next one. The tick count is learned from the blocks you break, so it stays right after Hypixel's high-ping mining changes.")
-	public static boolean swapCue = true;
-
 	@ConfigEntry(id = "cold", translation = "filobulus.config.mining.cold")
 	@Comment("Show your cold on the mining panel with how long until 100 at the rate it is going up. Reads Cold from the sidebar.")
 	public static boolean cold = true;
@@ -56,26 +52,6 @@ public final class MiningConfig {
 	@ConfigEntry(id = "breakHudScale")
 	@ConfigOption.Hidden
 	public static float breakHudScale = 1f;
-
-	@ConfigEntry(id = "swapHudAnchorX")
-	@ConfigOption.Hidden
-	public static HudAnchor swapHudAnchorX = HudAnchor.CENTRE;
-
-	@ConfigEntry(id = "swapHudX")
-	@ConfigOption.Hidden
-	public static int swapHudX = 0;
-
-	@ConfigEntry(id = "swapHudAnchorY")
-	@ConfigOption.Hidden
-	public static HudAnchor swapHudAnchorY = HudAnchor.CENTRE;
-
-	@ConfigEntry(id = "swapHudY")
-	@ConfigOption.Hidden
-	public static int swapHudY = 12;
-
-	@ConfigEntry(id = "swapHudScale")
-	@ConfigOption.Hidden
-	public static float swapHudScale = 1f;
 
 	private MiningConfig() {
 	}

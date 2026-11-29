@@ -7,8 +7,6 @@ import io.github.filipovych.filobulus.client.config.MiningConfig;
 import io.github.filipovych.filobulus.client.detect.GameText;
 import io.github.filipovych.filobulus.detect.LocationParser;
 import io.github.filipovych.filobulus.mining.BlockStrength;
-import io.github.filipovych.filobulus.mining.BreakTimes;
-import io.github.filipovych.filobulus.mining.Breakpoints;
 import io.github.filipovych.filobulus.mining.ColdRate;
 import io.github.filipovych.filobulus.mining.MiningText;
 import io.github.filipovych.filobulus.route.Location.Area;
@@ -19,14 +17,12 @@ import java.util.OptionalInt;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 // what the game shows about mining as text: mining speed, pity, cold and the mining speed boost lines
-// the tab list and sidebar are read once a second and only in the tunnels and shafts, the block being mined every tick
+// the tab list and sidebar are read once a second and only in the tunnels and shafts
 // it only reads, nothing is sent
 public final class MiningWatch {
 	private static final int INTERVAL = 20;
@@ -40,13 +36,7 @@ public final class MiningWatch {
 	private Optional<MiningText.Pity> pity = Optional.empty();
 	private long msbAt;
 	private ClientLevel level;
-	// the block being mined and the tick it was started on
-	private BlockPos mining;
-	private int startedTick;
-	private int clientTicks;
 	private Optional<BlockStrength> target = Optional.empty();
-	// what the server really took for the blocks we saw go, fed by the combo watch
-	private final BreakTimes times = new BreakTimes();
 
 	public void register() {
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
@@ -70,22 +60,17 @@ public final class MiningWatch {
 	}
 
 	public void tick(Minecraft minecraft) {
-		clientTicks++;
 		if (minecraft.level != level) {
 			level = minecraft.level;
 			cold.clear();
 			msbAt = 0;
-			mining = null;
-			times.clear();
 		}
 		boolean here = FilobulusConfig.enabled && minecraft.player != null
 				&& FilobulusClient.tracker().location().area() != Area.ELSEWHERE;
 		if (!here) {
-			mining = null;
 			target = Optional.empty();
 			return;
 		}
-		watchBlock(minecraft);
 		target = findTarget(minecraft);
 		if (ticks++ % INTERVAL != 0) {
 			return;
@@ -98,19 +83,6 @@ public final class MiningWatch {
 		pity = MiningText.pity(tab).or(() -> pity);
 		long now = System.currentTimeMillis();
 		MiningText.cold(GameText.sidebarLines(minecraft)).ifPresent(value -> cold.read(value, now));
-	}
-
-	// a new block under the crosshair while it is being mined starts the clock of the swap cue
-	private void watchBlock(Minecraft minecraft) {
-		boolean destroying = minecraft.gameMode != null && minecraft.gameMode.isDestroying();
-		if (!destroying || !(minecraft.hitResult instanceof BlockHitResult block) || block.getType() != HitResult.Type.BLOCK) {
-			mining = null;
-			return;
-		}
-		if (!block.getBlockPos().equals(mining)) {
-			mining = block.getBlockPos();
-			startedTick = clientTicks;
-		}
 	}
 
 	// the block under the crosshair as a skyblock block, else the gemstone of the shaft we are in
@@ -130,38 +102,6 @@ public final class MiningWatch {
 		}
 		return FilobulusClient.tracker().location().shaft().map(ShaftType::material)
 				.flatMap(material -> BlockStrength.ofGem(material.name()));
-	}
-
-	// true from the tick the server should have the block broken until the client shows it gone
-	// the ping is not in it, a swap sent now reaches the server after the break whatever the ping is
-	public boolean swapNow(Minecraft minecraft) {
-		if (mining == null || speed.isEmpty() || minecraft.player == null) {
-			return false;
-		}
-		Optional<BlockStrength> block = target(minecraft);
-		if (block.isEmpty()) {
-			return false;
-		}
-		int ticks = breakTicks(block.get(), speedNow());
-		return ticks > 1 && clientTicks - startedTick >= ticks;
-	}
-
-	// the ticks the server takes for the block: what was seen for it when there is enough, else the sum
-	public int breakTicks(BlockStrength block, int speed) {
-		int sum = Breakpoints.ticks(block.strength(MiningConfig.alphaStrengths), speed, block.plain());
-		return sum <= 1 ? sum : times.learned(BreakTimes.key(block, speed)).orElse(sum);
-	}
-
-	public BreakTimes times() {
-		return times;
-	}
-
-	public int ping(Minecraft minecraft) {
-		if (minecraft.getConnection() == null || minecraft.player == null) {
-			return 0;
-		}
-		PlayerInfo info = minecraft.getConnection().getPlayerInfo(minecraft.player.getUUID());
-		return info == null ? 0 : info.getLatency();
 	}
 
 	// the tab list speed, with mining speed boost added while it runs
