@@ -140,6 +140,8 @@ public final class ProfitWatch {
 			}
 			totals.replaceWith(next.load(names));
 			savedVersion = totals.version();
+			// the shaft we are in is measured against the new total from here
+			atShaftStart = totals.items();
 		}
 		profile = id;
 		store = next;
