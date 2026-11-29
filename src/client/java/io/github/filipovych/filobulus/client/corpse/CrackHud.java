@@ -2,6 +2,7 @@ package io.github.filipovych.filobulus.client.corpse;
 
 import io.github.filipovych.filobulus.client.FilobulusClient;
 import io.github.filipovych.filobulus.client.config.CorpsesConfig;
+import io.github.filipovych.filobulus.client.config.SoundsConfig;
 import io.github.filipovych.filobulus.client.config.HudConfig;
 import io.github.filipovych.filobulus.client.hud.HudDrawable;
 import io.github.filipovych.filobulus.client.hud.HudWidget;
@@ -146,7 +147,7 @@ public final class CrackHud implements HudWidget {
 			return;
 		}
 		long elapsed = System.currentTimeMillis() - startedAt;
-		if (CorpsesConfig.revealSounds) {
+		if (CorpsesConfig.revealSounds && SoundsConfig.sounds) {
 			for (Sound sound : CrackTimeline.cues(heard, elapsed)) {
 				sound(sound, playing.verdict().tier());
 			}
