@@ -146,7 +146,7 @@ public final class RoutesScreen extends RoutesFrame {
 	private void removeProfile() {
 		profilesOpen = false;
 		if (store.profiles().names().size() < 2) {
-			say("This is the only profile, it stays.", MUTED);
+			say("The only profile can not be removed.", MUTED);
 			return;
 		}
 		if (!confirmRemove) {
@@ -240,7 +240,7 @@ public final class RoutesScreen extends RoutesFrame {
 			graphics.text(font, bestText, bestLeft, y + 6, sureReset ? BAD : ACCENT, true);
 			clickable(bestLeft - 2, y + 3, font.width(bestText) + 4, BUTTON_HEIGHT, () -> resetBest(picked, sureReset), null);
 			if (mouseX >= bestLeft - 2 && mouseX < bestLeft + font.width(bestText) + 2 && mouseY >= y + 3 && mouseY < y + 3 + BUTTON_HEIGHT) {
-				tooltip(graphics, "Your best run of this route. Click twice to forget it.", mouseX, mouseY);
+				tooltip(graphics, "Your best run of this route. Click twice to clear it.", mouseX, mouseY);
 			}
 		}
 	}
@@ -253,7 +253,7 @@ public final class RoutesScreen extends RoutesFrame {
 		confirmReset = "";
 		FilobulusClient.splits().bests().forget(route.id());
 		FilobulusClient.splits().save();
-		say("Forgot the best run of " + route.title() + ".", MUTED);
+		say("Cleared the best run of " + route.title() + ".", MUTED);
 	}
 
 	private void pick(LibraryRoute route) {

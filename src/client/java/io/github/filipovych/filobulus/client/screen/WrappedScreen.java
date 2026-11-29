@@ -96,11 +96,11 @@ public final class WrappedScreen extends FlatScreen {
 		int bodyBottom = bottom - BUTTON_HEIGHT - 16;
 
 		if (wrapped.cards().isEmpty()) {
-			centered(graphics, "Nothing to wrap", middle, (bodyTop + bodyBottom) / 2 - 22, MUTED, alpha);
+			centered(graphics, "No shafts", middle, (bodyTop + bodyBottom) / 2 - 22, MUTED, alpha);
 			big(graphics, "0 shafts", middle, (bodyTop + bodyBottom) / 2 - 10, FAINT, alpha);
 			centered(graphics, "No shafts in " + monthTitle + " yet.", middle, (bodyTop + bodyBottom) / 2 + 22, FAINT, alpha);
 		} else if (index == 0) {
-			centered(graphics, "Your mineshaft month", middle, bodyTop + 22, MUTED, alpha);
+			centered(graphics, "Monthly summary", middle, bodyTop + 22, MUTED, alpha);
 			big(graphics, MonthlyWrapped.monthName(wrapped.month()), middle, bodyTop + 36, ACCENT, alpha);
 			wrap(graphics, wrapped.shafts() + (wrapped.shafts() == 1 ? " shaft" : " shafts")
 					+ " in your journal. Click or press space to begin.", middle, bodyTop + 72, panelWidth - PAD * 4, FAINT, alpha);

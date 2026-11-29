@@ -77,7 +77,7 @@ public final class RecapScreen extends FlatScreen {
 		panel(graphics, left, top, panelWidth, panelHeight);
 		if (visits.isEmpty()) {
 			graphics.centeredText(font, "No shafts yet.", width / 2, top + panelHeight / 2 - 10, MUTED);
-			graphics.centeredText(font, "Leave a mineshaft and its recap shows here.", width / 2, top + panelHeight / 2 + 2, FAINT);
+			graphics.centeredText(font, "No shafts logged yet.", width / 2, top + panelHeight / 2 + 2, FAINT);
 			footer(graphics, right, bottom, mouseX, mouseY);
 			return;
 		}

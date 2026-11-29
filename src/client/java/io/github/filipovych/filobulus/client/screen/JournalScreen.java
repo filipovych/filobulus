@@ -163,7 +163,7 @@ public final class JournalScreen extends FlatScreen {
 		if (store.journal().visits().isEmpty()) {
 			int middle = (bodyTop + bodyBottom) / 2;
 			graphics.centeredText(font, "No shafts yet.", width / 2, middle - 10, MUTED);
-			graphics.centeredText(font, "Every mineshaft you enter is written down here by itself.", width / 2, middle + 2, FAINT);
+			graphics.centeredText(font, "Mineshafts you enter are logged here.", width / 2, middle + 2, FAINT);
 		} else if (view == View.DAYS) {
 			drawDays(graphics, left + PAD, bodyTop, panelWidth - PAD * 2, bodyBottom, mouseX, mouseY, now);
 		} else {
@@ -190,7 +190,7 @@ public final class JournalScreen extends FlatScreen {
 		copyLeft -= GAP + wrappedWidth;
 		if (button(graphics, copyLeft, y, wrappedWidth, "Wrapped", TEXT, mouseX, mouseY, () -> GameCompat.setScreen(minecraft,
 				new WrappedScreen(this, MonthlyWrapped.defaultMonth(store.journal().visits(), now, zone))))) {
-			tooltip(graphics, "Your last full month of shafts, one card at a time.", mouseX, mouseY);
+			tooltip(graphics, "Summary of your last full month.", mouseX, mouseY);
 		}
 		graphics.text(font, clip(status.isEmpty() ? summary(now) : status, copyLeft - left - PAD * 2),
 				left + PAD, y + 3, status.isEmpty() ? FAINT : GOOD, true);
@@ -232,8 +232,8 @@ public final class JournalScreen extends FlatScreen {
 		String perHour = stats.perHour() == 0 ? "" : Math.round(stats.perHour()) + "/h";
 		return List.of(
 				new Tile(String.valueOf(stats.shafts()), TEXT, perHour, "Shafts", "Shafts",
-						"Mineshafts you entered in this period, and how many that is per hour of shafting. "
-								+ "A gap of more than 20 minutes between two shafts counts as a break and not as shafting."),
+						"Mineshafts you entered in this period, and how many that is per hour. "
+								+ "A gap of more than 20 minutes between two shafts counts as a break and is left out."),
 				new Tile(String.valueOf(stats.jasper()), ShaftColors.of(ShaftMaterial.JASPER),
 						stats.shafts() == 0 ? "" : JournalText.percent(stats.jasperRate()), "Jasper", "Jasper",
 						"Jasper shafts in this period, jasper crystal ones included, and their share of all shafts. "
@@ -261,7 +261,7 @@ public final class JournalScreen extends FlatScreen {
 				new Tile(String.valueOf(looted), GOOD, seen == 0 ? "" : JournalText.percent((double) looted / seen), "Looted", "Looted",
 						"Corpses you opened, and their share of the ones that were there."),
 				new Tile(String.valueOf(Math.max(0, seen - looted)), seen > looted ? BAD : TEXT, "", "Left behind", "Left",
-						"Corpses you walked out on: " + left(corpses) + "."),
+						"Corpses left unopened: " + left(corpses) + "."),
 				new Tile(String.valueOf(corpses.keys()), TEXT, "", "Keys used", "Keys",
 						"Tungsten, umber and vanguard corpses you opened, each took a key unless the Resourceful perk saved it: "
 								+ corpses.lootedByType()[1] + " tungsten, " + corpses.lootedByType()[2] + " umber, " + corpses.lootedByType()[3] + " vanguard."),
@@ -284,7 +284,7 @@ public final class JournalScreen extends FlatScreen {
 						"What your shafts paid on those days: corpse profit plus what the profit tracker counted as mined inside."),
 				new Tile(perDay, TEXT, "", "Per day", "Per day", "Coins per day you played."),
 				new Tile(best == null ? "-" : CoinText.signed(best.coins()), GOOD, "", "Best day", "Best",
-						best == null ? "No day yet." : "Your best day was " + dayName(best.start()) + ", with " + shafts(best.shafts()) + "."),
+						best == null ? "No day yet." : "Best day: " + dayName(best.start()) + ", with " + shafts(best.shafts()) + "."),
 				new Tile(shaftsPerDay, TEXT, "", "Shafts a day", "Shafts", "Shafts entered per day you played."),
 				new Tile(days.shafts() == 0 ? "-" : CoinText.signed(coins / days.shafts()), TEXT, "", "Per shaft", "Each",
 						"Coins per shaft, over every shaft of those days."));

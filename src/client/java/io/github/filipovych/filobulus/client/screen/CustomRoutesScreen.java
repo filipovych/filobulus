@@ -71,7 +71,7 @@ public final class CustomRoutesScreen extends RoutesFrame {
 			}
 			if (hot && button(graphics, editLeft, y + 3, buttonWidth("Edit"), "Edit", MUTED, mouseX, mouseY, () -> edit(route))) {
 				tooltip(graphics, route.bundled()
-						? "Change the icon, where it shows and the loop. This route comes with the mod and stays."
+						? "Change the icon, where it shows and the loop. Bundled routes can not be deleted."
 						: "Change the name, the icon and where it shows, or delete it.", mouseX, mouseY);
 			}
 		}

@@ -279,7 +279,7 @@ public final class JasperHud implements HudWidget {
 
 	@Override
 	public String name() {
-		return "Jasper moment";
+		return "Jasper effect";
 	}
 
 	@Override

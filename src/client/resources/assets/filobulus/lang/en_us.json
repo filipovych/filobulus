@@ -18,7 +18,7 @@
 	"filobulus.config.tracker.hideEmpty": "Hide while empty",
 	"filobulus.config.alerts.alerts": "Alerts",
 	"filobulus.config.alerts.shaftType": "Shaft type alert",
-	"filobulus.config.alerts.jasperMoment": "Jasper moment",
+	"filobulus.config.alerts.jasperMoment": "Jasper effect",
 	"filobulus.config.alerts.wisp": "Will-o'-wisp alert",
 	"filobulus.config.alerts.newBest": "New best alert",
 	"filobulus.config.alerts.coldPotion": "Cold potion alert",
