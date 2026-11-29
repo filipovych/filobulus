@@ -21,6 +21,7 @@ import io.github.filipovych.filobulus.shaft.ShaftType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.world.item.ItemStack;
 
 // a small card that shows for a few seconds after a shaft when auto recap is on: what it paid, the rate, the time and the corpses
 // the numbers come from the journal, so a sack message that is a moment late still lands on the card
@@ -94,13 +95,15 @@ public final class RecapHud implements HudWidget {
 		if (visit.coins() != 0) {
 			rows.add(new Row("Profit", CoinText.signed(visit.coins()), visit.coins() < 0 ? BAD : GOLD));
 		}
-		if (visit.coins() > 0 && recap.perHour() > 0) {
+		if (recap.perHour() > 0) {
 			rows.add(new Row("Per hour", CoinText.amount(recap.perHour()), GOLD));
 		}
 		rows.add(new Row("Time", visit.spentMillis() > 0 ? JournalText.duration(visit.spentMillis()) : "-"));
 		CorpseTally corpses = visit.corpses();
 		if (!corpses.isEmpty()) {
-			rows.add(new Row("Corpses", corpses.looted().length() + "/" + corpses.seen().length()));
+			String opened = corpses.looted().length() + "/" + corpses.seen().length();
+			rows.add(visit.corpseCoins() == 0 ? new Row("Corpses", opened)
+					: new Row(ItemStack.EMPTY, "Corpses", opened, CoinText.signed(visit.corpseCoins()), visit.corpseCoins() < 0 ? BAD : GOLD));
 		}
 		if (recap.hasAverage()) {
 			long better = visit.coins() - recap.average();

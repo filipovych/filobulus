@@ -7,6 +7,9 @@ import java.util.List;
 // number is which shaft of its layout this was, dry the shafts without a jasper that led up to it, this one included when it is none
 public record ShaftRecap(ShaftVisit visit, long average, int sampled, int number, int dry) {
 	private static final int MIN_SAMPLED = 3;
+	// below this a shaft was not really mined, a rate from it says nothing
+	private static final long MIN_MINED = 100_000;
+	private static final long MIN_SPENT = 60_000;
 
 	// journal is every visit, oldest first, the one the recap is about can be anywhere in it
 	public static ShaftRecap of(ShaftVisit visit, List<ShaftVisit> journal) {
@@ -35,9 +38,10 @@ public record ShaftRecap(ShaftVisit visit, long average, int sampled, int number
 		return sampled >= MIN_SAMPLED;
 	}
 
-	// coins per hour of the time inside, 0 when the shaft was too short to say
+	// mined coins per hour of the time inside, 0 when too little was mined to say
+	// corpse loot is left out, going in for the corpses and leaving again would read as hundreds of millions an hour
 	public long perHour() {
 		long spent = visit.spentMillis();
-		return spent < 10_000 ? 0 : Math.round(visit.coins() * 3_600_000d / spent);
+		return spent < MIN_SPENT || visit.minedCoins() < MIN_MINED ? 0 : Math.round(visit.minedCoins() * 3_600_000d / spent);
 	}
 }

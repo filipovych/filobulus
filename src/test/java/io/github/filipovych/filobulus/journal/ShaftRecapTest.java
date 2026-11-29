@@ -56,6 +56,9 @@ class ShaftRecapTest {
 		ShaftVisit quick = new ShaftVisit(1, "RUBY_1", 5000, 0, CorpseTally.NONE, 0, 1_000_000);
 		assertEquals(0, ShaftRecap.of(quick, List.of(quick)).perHour());
 		ShaftVisit normal = new ShaftVisit(1, "RUBY_1", 120_000, 0, CorpseTally.NONE, 1_000_000, 3_000_000);
-		assertEquals(120_000_000, ShaftRecap.of(normal, List.of(normal)).perHour());
+		assertEquals(90_000_000, ShaftRecap.of(normal, List.of(normal)).perHour());
+		// in for the corpses and out again
+		ShaftVisit looted = new ShaftVisit(1, "RUBY_1", 90_000, 0, CorpseTally.NONE, 4_000_000, 20_000);
+		assertEquals(0, ShaftRecap.of(looted, List.of(looted)).perHour());
 	}
 }
