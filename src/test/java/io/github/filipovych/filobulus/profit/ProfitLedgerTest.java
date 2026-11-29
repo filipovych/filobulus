@@ -138,6 +138,20 @@ class ProfitLedgerTest {
 	}
 
 	@Test
+	void aDropSaidInChatCountsAtOnceAndNotAgainWithTheSackMessage() {
+		ledger.drop(JASPER, 12, SECOND);
+		ledger.drop(JASPER, 8, 2 * SECOND);
+		assertEquals(Map.of(JASPER, 20L), session.items());
+		// the sack message adds up the same 20 and 5 more that no line said
+		ledger.sack(JASPER, 25, 20 * SECOND);
+		assertEquals(Map.of(JASPER, 25L), session.items());
+		// with a full sack the gems land in the inventory instead
+		ledger.drop(JASPER, 4, 30 * SECOND);
+		ledger.inventory(JASPER, 4, 30 * SECOND + 200, true);
+		assertEquals(Map.of(JASPER, 29L), session.items());
+	}
+
+	@Test
 	void corpseLootCountsOnceAsTheCorpse() {
 		ledger.corpse(2_000_000, List.of(Map.entry(JASPER, 2L)), SECOND);
 		ledger.sack(JASPER, 2, 2 * SECOND);

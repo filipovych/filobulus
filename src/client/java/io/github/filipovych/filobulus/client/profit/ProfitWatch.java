@@ -7,6 +7,7 @@ import io.github.filipovych.filobulus.client.config.TrackerConfig;
 import io.github.filipovych.filobulus.client.corpse.BazaarPrices;
 import io.github.filipovych.filobulus.detect.LocationParser;
 import io.github.filipovych.filobulus.journal.ShaftVisit;
+import io.github.filipovych.filobulus.profit.DropLines;
 import io.github.filipovych.filobulus.profit.MiningItems;
 import io.github.filipovych.filobulus.profit.ProfitLedger;
 import io.github.filipovych.filobulus.profit.ProfitTotals;
@@ -33,7 +34,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
-// counts what the player gains while mining: it reads the sack lines in chat and watches what the inventory holds
+// counts what the player gains while mining: it reads the drop and sack lines in chat and watches what the inventory holds
 // it only reads, nothing is clicked, moved or sent
 public final class ProfitWatch {
 	private static final Set<String> MINING_ISLANDS = Set.of(
@@ -297,6 +298,15 @@ public final class ProfitWatch {
 		// an order filled or an auction sold, nothing moved, only a sack line taking items out is no craft for a while
 		if (TRADES.stream().anyMatch(text::startsWith)) {
 			ledger.traded(now);
+			return;
+		}
+		Optional<DropLines.Drop> drop = DropLines.read(text);
+		if (drop.isPresent()) {
+			Optional<String> id = MiningItems.id(drop.get().name());
+			if (id.isPresent()) {
+				names.putIfAbsent(id.get(), drop.get().name());
+				ledger.drop(id.get(), drop.get().amount(), now);
+			}
 			return;
 		}
 		if (!SackReader.isSackLine(text)) {

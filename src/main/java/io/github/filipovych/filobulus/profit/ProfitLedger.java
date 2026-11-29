@@ -37,6 +37,8 @@ public final class ProfitLedger {
 	private final List<Move> arrived = new ArrayList<>();
 	// loot of a corpse, already counted as the corpse, so it is no gain when it lands in the sacks or the inventory
 	private final List<Move> fromCorpse = new ArrayList<>();
+	// said by a chat line the moment it dropped and counted then, so it is no gain again when the sacks or the inventory show it
+	private final List<Move> said = new ArrayList<>();
 	// left the inventory with no menu open, a compactor or the crafting grid may turn it into something else
 	private final List<Move> used = new ArrayList<>();
 	// an item a recipe makes was gained, the sack line for what went into it may still come
@@ -122,12 +124,20 @@ public final class ProfitLedger {
 		}
 	}
 
+	// a pristine or compact line, the drop counts now and not half a minute later with the sack message
+	public void drop(String id, long amount, long now) {
+		prune(now);
+		credit(id, amount, now, now);
+		said.add(new Move(id, now, amount, false));
+	}
+
 	// a line of a sack message, amount is negative for what was taken out
 	// window is how long the message adds up, the clock is started that far back when it was not running
 	public void sack(String id, long amount, long now, long window) {
 		prune(now);
 		if (amount > 0) {
 			long left = amount - take(fromCorpse, id, amount);
+			left -= take(said, id, left);
 			left -= take(leftInventory, id, left);
 			left -= take(bought, id, left);
 			if (left > 0) {
@@ -187,6 +197,7 @@ public final class ProfitLedger {
 		}
 		long gained = delta - take(leftSacks, id, delta);
 		gained -= take(fromCorpse, id, gained);
+		gained -= take(said, id, gained);
 		gained -= take(bought, id, gained);
 		// dropped and picked up again, or anything else that left with no menu open and came back
 		if (counted) {
@@ -312,7 +323,7 @@ public final class ProfitLedger {
 	}
 
 	private void prune(long now) {
-		for (List<Move> moves : List.of(leftSacks, leftInventory, arrived, fromCorpse, used, made, bought, sold)) {
+		for (List<Move> moves : List.of(leftSacks, leftInventory, arrived, fromCorpse, said, used, made, bought, sold)) {
 			for (Iterator<Move> each = moves.iterator(); each.hasNext();) {
 				Move move = each.next();
 				if (move.amount <= 0 || now - move.at > WINDOW) {
