@@ -152,4 +152,33 @@ class CustomRoutesTest {
 		assertTrue(routes.remove(ruby.id()));
 		assertFalse(routes.remove(ruby.id()));
 	}
+
+	@Test
+	void anEmptySlotShowsNothingUntilARouteIsPutIn() {
+		CustomRoutes routes = new CustomRoutes();
+		CustomRoute other = routes.add("Coal", "", "coal", "Dwarven Mines", true, STOPS, null);
+		routes.use(other.id(), true);
+		CustomRoute slot = routes.add("Spots", "", "ice", "", true, List.of(), null);
+		routes.replace(slot.withPoints(true));
+		routes.use(slot.id(), true);
+		assertTrue(routes.byId(slot.id()).orElseThrow().empty());
+		assertEquals(other.id(), routes.activeIn("Dwarven Mines").orElseThrow().id());
+		assertTrue(routes.activeIn("Crystal Hollows").isEmpty());
+
+		CustomRoute filled = routes.fill(slot.id(), STOPS).orElseThrow();
+		assertEquals(STOPS.size(), filled.stops().size());
+		assertTrue(filled.points());
+		assertTrue(filled.on());
+		assertEquals(slot.id(), routes.activeIn("Crystal Hollows").orElseThrow().id());
+	}
+
+	@Test
+	void aBundledRouteSaysItselfWhetherItIsPoints() {
+		CustomRoutes routes = new CustomRoutes();
+		routes.add("Saved", "", "coal", CustomRoute.TUNNELS, true, STOPS, "shipped");
+		LibraryRoute shipped = new LibraryRoute("shipped", "Shipped", CustomRoute.KEY, STOPS, "Shipped", "", true);
+		routes.bundle(new CustomRoute(shipped, "ice", CustomRoute.TUNNELS, true, true, true));
+		assertTrue(routes.byId("shipped").orElseThrow().points());
+		assertTrue(routes.fill("shipped", List.of()).isEmpty());
+	}
 }

@@ -86,7 +86,8 @@ public final class RouteHud implements HudWidget {
 			return Optional.of(new Content(icon, title, color, rows));
 		}
 		Optional<CustomRoute> own = tracker.custom();
-		if (own.isPresent()) {
+		// points have no stop to count and no lap, the panel stays what it is without a route
+		if (own.isPresent() && !own.get().points()) {
 			return Optional.of(own(tracker, own.get(), now, location.area() == Area.GLACITE_TUNNELS));
 		}
 		if (location.area() == Area.GLACITE_TUNNELS) {

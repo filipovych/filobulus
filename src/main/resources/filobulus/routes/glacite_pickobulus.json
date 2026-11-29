@@ -5,6 +5,7 @@
 "icon": "littlefoot",
 "area": "Glacite Tunnels",
 "loop": true,
+"points": true,
 "stops": [
 [45, 119, 280, "180 (346 pity)", [45, 118, 280]],
 [99, 134, 317, "163 (314 pity)", [104, 135, 317]],

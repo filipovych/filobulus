@@ -194,15 +194,17 @@ public final class RouteStore {
 	}
 
 	private Optional<Runnable> readCustom(JsonObject entry) throws RouteFormatException {
+		// no stops is an empty slot the player made
 		List<Waypoint> stops = CollectionCodec.stopsFromJson(entry.get("stops"));
-		if (stops.isEmpty()) {
-			return Optional.empty();
-		}
 		boolean loop = flag(entry, "loop").orElse(true);
 		boolean on = flag(entry, "on").orElse(false);
+		boolean points = flag(entry, "points").orElse(false);
 		return Optional.of(() -> {
 			CustomRoute route = custom.add(text(entry, "name"), text(entry, "author"), text(entry, "icon"),
 					text(entry, "area"), loop, stops, text(entry, "id"));
+			if (points) {
+				custom.replace(route.withPoints(true));
+			}
 			if (on) {
 				custom.use(route.id(), true);
 			}
@@ -261,6 +263,7 @@ public final class RouteStore {
 			entry.addProperty("area", route.area());
 			entry.addProperty("loop", route.loop());
 			entry.addProperty("on", route.on());
+			entry.addProperty("points", route.points());
 			entry.add("stops", CollectionCodec.stopsToJson(route.stops()));
 			own.add(entry.toString());
 		}

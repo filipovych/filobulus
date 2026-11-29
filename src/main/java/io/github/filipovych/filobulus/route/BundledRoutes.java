@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-// the routes that ship with the mod, none of them for a shaft: today only the glacite pickobulus spots
+// the routes that ship with the mod, none of them for a shaft: today only the glacite pickobulus spots, drawn as points
 // one file each under filobulus/routes, in the same shape the custom routes are saved in
 public final class BundledRoutes {
 	private static final String FOLDER = "/filobulus/routes/";
@@ -38,7 +38,8 @@ public final class BundledRoutes {
 		LibraryRoute route = new LibraryRoute(text(entry, "id"), text(entry, "name"), CustomRoute.KEY, stops,
 				text(entry, "name"), text(entry, "author"), true);
 		return new CustomRoute(route, text(entry, "icon"), text(entry, "area"),
-				!entry.has("loop") || entry.get("loop").getAsBoolean(), true);
+				!entry.has("loop") || entry.get("loop").getAsBoolean(), true,
+				entry.has("points") && entry.get("points").getAsBoolean());
 	}
 
 	private static String text(JsonObject entry, String key) {

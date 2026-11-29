@@ -48,6 +48,8 @@ public final class RouteTracker {
 	private long shaftEnteredAt;
 	// read by the renderer, so it is swapped as a whole and never changed in place
 	private volatile List<Waypoint> upcoming = List.of();
+	// the route showing is a set of points, upcoming is all of them and nothing is walked or timed
+	private volatile boolean points;
 
 	public RouteTracker(RouteSelector selector) {
 		this.selector = selector;
@@ -55,6 +57,10 @@ public final class RouteTracker {
 
 	public List<Waypoint> upcoming() {
 		return upcoming;
+	}
+
+	public boolean points() {
+		return points;
 	}
 
 	public Location location() {
@@ -113,6 +119,7 @@ public final class RouteTracker {
 			upcoming = List.of();
 			shaftEnteredAt = 0;
 			tracked = null;
+			points = false;
 			progress = null;
 			splits = null;
 			return;
@@ -137,9 +144,19 @@ public final class RouteTracker {
 
 		LibraryRoute active = selector.active().orElse(null);
 		boolean changed = active != tracked;
-		if (changed) {
-			tracked = active;
+		tracked = active;
+		// route or points can be switched on the edit screen while it shows
+		boolean spots = custom().filter(CustomRoute::points).isPresent();
+		if (changed || spots != points) {
+			changed = true;
+			points = spots;
 			start(minecraft, active);
+		}
+		if (points) {
+			if (changed) {
+				upcoming = active.stops();
+			}
+			return;
 		}
 		if (progress == null) {
 			upcoming = List.of();
@@ -182,7 +199,7 @@ public final class RouteTracker {
 	}
 
 	private void start(Minecraft minecraft, LibraryRoute route) {
-		if (route == null) {
+		if (route == null || points) {
 			progress = null;
 			splits = null;
 			return;

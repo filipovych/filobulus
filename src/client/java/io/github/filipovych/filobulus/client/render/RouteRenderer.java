@@ -38,8 +38,17 @@ public final class RouteRenderer {
 		if (stops.isEmpty() || !RoutesConfig.showRoutes) {
 			return;
 		}
+		boolean points = FilobulusClient.tracker().points();
 		Guard.run("route drawing", () -> {
 			CameraRenderState camera = context.levelState().cameraRenderState;
+			if (points) {
+				// spots have no order, every one is drawn the same and nothing points the way
+				for (Waypoint stop : stops) {
+					drawStop(stop, camera.pos, GizmoStyle.strokeAndFill(NEXT, STROKE, NEXT_FILL), NEXT);
+					stop.aim().ifPresent(aim -> drawAim(stop, aim));
+				}
+				return;
+			}
 			Waypoint next = stops.get(0);
 			drawStop(next, camera.pos, GizmoStyle.strokeAndFill(NEXT, STROKE, NEXT_FILL), NEXT);
 			next.aim().ifPresent(aim -> drawAim(next, aim));

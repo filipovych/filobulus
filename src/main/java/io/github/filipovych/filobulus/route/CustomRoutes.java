@@ -38,6 +38,13 @@ public final class CustomRoutes {
 		}
 	}
 
+	// puts imported stops into an empty slot, a bundled route keeps the stops it ships with
+	public Optional<CustomRoute> fill(String id, List<Waypoint> stops) {
+		Optional<CustomRoute> filled = byId(id).filter(route -> !route.bundled()).map(route -> route.withStops(stops));
+		filled.ifPresent(this::replace);
+		return filled;
+	}
+
 	// a bundled route stays
 	public boolean remove(String id) {
 		return routes.removeIf(route -> route.id().equals(id) && !route.bundled());
@@ -45,12 +52,13 @@ public final class CustomRoutes {
 
 	// puts a route that ships with the mod in, its stops and name come from the mod
 	// what the player saved for it, the icon, the place, the loop and whether it is on, is kept
+	// route or points is the mod's to say, like the stops
 	// a new one comes in the way it ships, but never over a route the player already uses there
 	public void bundle(CustomRoute bundled) {
 		Optional<CustomRoute> saved = byId(bundled.id());
 		routes.removeIf(route -> route.id().equals(bundled.id()));
 		CustomRoute route = saved
-				.map(kept -> new CustomRoute(bundled.route(), kept.icon(), kept.area(), kept.loop(), kept.on()))
+				.map(kept -> new CustomRoute(bundled.route(), kept.icon(), kept.area(), kept.loop(), kept.on(), bundled.points()))
 				.orElseGet(() -> bundled.withOn(bundled.on() && !shownIn(bundled.area())));
 		routes.add(0, route);
 	}
@@ -77,6 +85,7 @@ public final class CustomRoutes {
 		}
 	}
 
+	// an empty slot shows nothing, so it is never the one in use
 	// the route to show where the player is: places is where they are from the smallest out, the tunnels and then the island
 	// one made for the first place wins, then one for the next, then one that shows everywhere
 	public Optional<CustomRoute> activeIn(List<String> places) {
@@ -86,12 +95,12 @@ public final class CustomRoutes {
 				continue;
 			}
 			for (CustomRoute route : routes) {
-				if (route.on() && route.area().equalsIgnoreCase(here)) {
+				if (route.on() && !route.empty() && route.area().equalsIgnoreCase(here)) {
 					return Optional.of(route);
 				}
 			}
 		}
-		return routes.stream().filter(route -> route.on() && route.everywhere()).findFirst();
+		return routes.stream().filter(route -> route.on() && !route.empty() && route.everywhere()).findFirst();
 	}
 
 	public Optional<CustomRoute> activeIn(String area) {
