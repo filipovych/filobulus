@@ -9,12 +9,14 @@ import io.github.filipovych.filobulus.route.RouteCodec;
 import io.github.filipovych.filobulus.route.RouteFormatException;
 import io.github.filipovych.filobulus.route.RouteImport;
 import io.github.filipovych.filobulus.route.SharedRoute;
+import io.github.filipovych.filobulus.route.Waypoint;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 
-// the second tab of /filo routes: the routes for everything that is not a shaft, each with a name and an icon
-// the ones that ship with the mod first, then the player's own, one route per place can be in use
+// the second tab of /filo routes: a slot for everything that is not a shaft, each with a name and an icon
+// a slot holds a route or a set of points, or nothing yet, then a route is imported into it
+// the ones that ship with the mod first, then the player's own, one per place can be in use
 public final class CustomRoutesScreen extends RoutesFrame {
 	private static final String MINESHAFT = "Mineshaft";
 
@@ -43,9 +45,8 @@ public final class CustomRoutesScreen extends RoutesFrame {
 
 		if (routes.isEmpty()) {
 			int middle = (listTop + listBottom) / 2;
-			graphics.centeredText(font, "No island routes yet.", width / 2, middle - 16, MUTED);
-			graphics.centeredText(font, "Copy a route in any waypoint mod, coal, gemstones, powder, anything,", width / 2,
-					middle - 2, FAINT);
+			graphics.centeredText(font, "Nothing here yet.", width / 2, middle - 16, MUTED);
+			graphics.centeredText(font, "Copy a route or waypoints in any waypoint mod,", width / 2, middle - 2, FAINT);
 			graphics.centeredText(font, "then press Import and give it a name and an icon.", width / 2, middle + 9, FAINT);
 		}
 		graphics.enableScissor(left + 1, listTop, left + panelWidth - 1, listBottom);
@@ -63,16 +64,22 @@ public final class CustomRoutesScreen extends RoutesFrame {
 			}
 			graphics.text(font, clip(route.everywhere() ? "Everywhere" : route.area(), stopsRight - 30 - areaLeft),
 					areaLeft, y + 6, route.everywhere() ? FAINT : MUTED, true);
-			String stops = route.stops().size() + (route.loop() ? "" : " once");
-			graphics.text(font, stops, stopsRight - font.width(stops), y + 6, MUTED, true);
-			pill(graphics, pillLeft, y + 4, route.on(), () -> use(route));
-			if (hot && button(graphics, copyLeft, y + 3, buttonWidth("Copy"), "Copy", MUTED, mouseX, mouseY, () -> copy(route))) {
+			String stops = route.empty() ? "empty"
+					: route.points() ? route.stops().size() + " points" : route.stops().size() + (route.loop() ? "" : " once");
+			graphics.text(font, stops, stopsRight - font.width(stops), y + 6, route.empty() ? FAINT : MUTED, true);
+			pill(graphics, pillLeft, y + 4, route.on() && !route.empty(), () -> use(route));
+			int importLeft = editLeft - GAP - buttonWidth("Import");
+			if (hot && route.empty() && button(graphics, importLeft, y + 3, buttonWidth("Import"), "Import", TEXT, mouseX, mouseY,
+					() -> importInto(route))) {
+				tooltip(graphics, "Put the route on your clipboard into " + route.name() + ".", mouseX, mouseY);
+			}
+			if (hot && !route.empty() && button(graphics, copyLeft, y + 3, buttonWidth("Copy"), "Copy", MUTED, mouseX, mouseY, () -> copy(route))) {
 				tooltip(graphics, "Copy this route in the Coleweight format, which every waypoint mod reads.", mouseX, mouseY);
 			}
 			if (hot && button(graphics, editLeft, y + 3, buttonWidth("Edit"), "Edit", MUTED, mouseX, mouseY, () -> edit(route))) {
 				tooltip(graphics, route.bundled()
-						? "Change the icon, where it shows and the loop. Bundled routes can not be deleted."
-						: "Change the name, the icon and where it shows, or delete it.", mouseX, mouseY);
+						? "Change the icon and where it shows. Bundled routes can not be deleted."
+						: "Change the name, the icon, where it shows and how it is drawn, or delete it.", mouseX, mouseY);
 			}
 		}
 		graphics.disableScissor();
@@ -80,6 +87,10 @@ public final class CustomRoutesScreen extends RoutesFrame {
 		int y = end(graphics, mouseX, mouseY, routes.size());
 		if (button(graphics, left + 8, y, buttonWidth("Import"), "Import", TEXT, mouseX, mouseY, this::importRoute)) {
 			tooltip(graphics, "Add the route on your clipboard. It is set up for the island you are on.", mouseX, mouseY);
+		}
+		int newLeft = left + 8 + buttonWidth("Import") + GAP;
+		if (button(graphics, newLeft, y, buttonWidth("New"), "New", TEXT, mouseX, mouseY, this::newSlot)) {
+			tooltip(graphics, "Make an empty slot and import a route into it later.", mouseX, mouseY);
 		}
 	}
 
@@ -93,6 +104,10 @@ public final class CustomRoutesScreen extends RoutesFrame {
 	}
 
 	private void use(CustomRoute route) {
+		if (route.empty()) {
+			say(route.name() + " has no route yet. Import one into it first.", MUTED);
+			return;
+		}
 		store.custom().use(route.id(), !route.on());
 		store.save();
 		String where = route.everywhere() ? "everywhere outside the shafts" : "in " + route.area();
@@ -106,12 +121,14 @@ public final class CustomRoutesScreen extends RoutesFrame {
 
 	private void edit(CustomRoute route) {
 		String author = route.route().author();
-		String about = route.stops().size() + " stops" + (author.isEmpty() ? "" : ", by " + author);
+		String about = route.empty() ? "No route yet"
+				: route.stops().size() + (route.points() ? " points" : " stops") + (author.isEmpty() ? "" : ", by " + author);
 		open(new RouteNameScreen(this, "Edit route", about, route.name(), author,
-				new RouteNameScreen.Own(route.icon(), route.area(), route.loop(), here()), answer -> {
+				new RouteNameScreen.Own(route.icon(), route.area(), route.loop(), here(), route.points(), route.bundled()), answer -> {
 					CustomRoutes custom = store.custom();
 					String name = answer.name().isEmpty() ? route.name() : answer.name();
-					custom.replace(route.edited(name, answer.author(), answer.icon(), answer.area(), answer.loop()));
+					custom.replace(route.edited(name, answer.author(), answer.icon(), answer.area(), answer.loop())
+								.withPoints(route.bundled() ? route.points() : answer.points()));
 					if (route.on()) {
 						// it may have moved to an island that already had a route in use
 						custom.use(route.id(), true);
@@ -125,6 +142,41 @@ public final class CustomRoutesScreen extends RoutesFrame {
 					store.save();
 					say("Deleted " + route.name() + ".", MUTED);
 				}));
+	}
+
+	// an empty slot, it shows nothing until a route is imported into it
+	private void newSlot() {
+		String here = here();
+		open(new RouteNameScreen(this, "New slot", "Empty until you import a route into it", "", "",
+				new RouteNameScreen.Own("", here, true, here, false, false), answer -> {
+					CustomRoute added = store.custom().add(answer.name(), answer.author(), answer.icon(), answer.area(),
+							answer.loop(), List.of(), null);
+					store.custom().replace(added.withPoints(answer.points()));
+					store.save();
+					say("Made " + added.name() + ". Copy a route and press Import on its row.", GOOD);
+				}, null));
+	}
+
+	// the route on the clipboard goes into a slot that has none yet
+	private void importInto(CustomRoute slot) {
+		try {
+			List<SharedRoute> routes = RouteImport.read(minecraft.keyboardHandler.getClipboard()).routes();
+			if (routes.size() != 1) {
+				say("The clipboard has " + routes.size() + " routes, a slot takes one.", BAD);
+				return;
+			}
+			List<Waypoint> stops = routes.get(0).stops();
+			if (stops.isEmpty() || store.custom().fill(slot.id(), stops).isEmpty()) {
+				say("That route has no stops.", BAD);
+				return;
+			}
+			store.custom().use(slot.id(), true);
+			store.save();
+			say("Imported " + stops.size() + (slot.points() ? " points" : " stops") + " into " + slot.name()
+					+ " and switched it on.", GOOD);
+		} catch (RouteFormatException e) {
+			say(e.getMessage(), BAD);
+		}
 	}
 
 	private void importRoute() {
@@ -145,9 +197,10 @@ public final class CustomRoutesScreen extends RoutesFrame {
 			}
 			SharedRoute route = routes.get(0);
 			open(new RouteNameScreen(this, "Name this route", route.stops().size() + " stops", route.name(), route.author(),
-					new RouteNameScreen.Own("", here, true, here), answer -> {
+					new RouteNameScreen.Own("", here, true, here, false, false), answer -> {
 						CustomRoute added = store.custom().add(answer.name(), answer.author(), answer.icon(), answer.area(),
 								answer.loop(), route.stops(), null);
+						store.custom().replace(added.withPoints(answer.points()));
 						store.custom().use(added.id(), true);
 						store.save();
 						say("Added " + added.name() + " (" + added.stops().size() + " stops) and switched it on.", GOOD);

@@ -14,18 +14,20 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
 // asks for a name, and when it is about a route also for its author
-// a route of the player's own gets an icon, the island it shows on and whether it goes round again
+// a route of the player's own gets an icon, the island it shows on, whether it is a route or points and whether it goes round again
 public final class RouteNameScreen extends FlatScreen {
 	private static final int MAX_LENGTH = 32;
 	private static final int CELL = 18;
 	private static final int SELECTED = 0x407FD4FF;
+	private static final int KIND_ROW = 17;
 
 	// icon, area and loop only mean something for a route of the player's own
-	public record Answer(String name, String author, String icon, String area, boolean loop) {
+	public record Answer(String name, String author, String icon, String area, boolean loop, boolean points) {
 	}
 
 	// what a route of the player's own has on top, here is the island we are on or empty
-	public record Own(String icon, String area, boolean loop, String here) {
+	// kindFixed is a bundled route, the mod says whether that is a route or points
+	public record Own(String icon, String area, boolean loop, String here, boolean points, boolean kindFixed) {
 	}
 
 	private final Screen parent;
@@ -42,6 +44,7 @@ public final class RouteNameScreen extends FlatScreen {
 	private String icon = RouteIcons.DEFAULT;
 	private String area = "";
 	private boolean loop = true;
+	private boolean points;
 	// the icon follows the name until the player picks one
 	private boolean iconPicked;
 	private boolean sureDelete;
@@ -63,6 +66,7 @@ public final class RouteNameScreen extends FlatScreen {
 			iconPicked = !own.icon().isEmpty();
 			area = own.area();
 			loop = own.loop();
+			points = own.points();
 		}
 	}
 
@@ -80,7 +84,7 @@ public final class RouteNameScreen extends FlatScreen {
 
 	private int panelHeight() {
 		int fields = author == null ? 64 : 96;
-		int extras = own == null ? 0 : 12 + (icons.size() + columns() - 1) / columns() * CELL + 28;
+		int extras = own == null ? 0 : 12 + (icons.size() + columns() - 1) / columns() * CELL + 28 + KIND_ROW;
 		return fields + extras + BUTTON_HEIGHT + 14;
 	}
 
@@ -164,9 +168,21 @@ public final class RouteNameScreen extends FlatScreen {
 					+ "a tunnels route wins there), the Crystal Hollows, the island you are on, or everywhere. "
 					+ "It never shows inside a mineshaft.", mouseX, mouseY);
 		}
-		int loopLeft = left + panelWidth() - 20 - PILL_WIDTH;
-		graphics.text(font, "Loop", loopLeft - font.width("Loop") - 6, y + 3, FAINT, true);
-		pill(graphics, loopLeft, y + 1, loop, () -> loop = !loop);
+		y += KIND_ROW;
+		graphics.text(font, "Draw as", left, y + 3, FAINT, true);
+		String kind = points ? "Points" : "Route";
+		int kindLeft = left + font.width("Draw as") + 6;
+		if (own.kindFixed()) {
+			graphics.text(font, kind, kindLeft, y + 3, MUTED, true);
+		} else if (button(graphics, kindLeft, y, buttonWidth(kind), kind, TEXT, mouseX, mouseY, () -> points = !points)) {
+			tooltip(graphics, "Route: stops in order, the next ones are drawn with a line to the first. "
+					+ "Points: every stop is drawn at once, with no order.", mouseX, mouseY);
+		}
+		if (!points) {
+			int loopLeft = left + panelWidth() - 20 - PILL_WIDTH;
+			graphics.text(font, "Loop", loopLeft - font.width("Loop") - 6, y + 3, FAINT, true);
+			pill(graphics, loopLeft, y + 1, loop, () -> loop = !loop);
+		}
 	}
 
 	// everywhere, the places a route can be made for, then the island the route was made for and the one we stand on
@@ -189,7 +205,7 @@ public final class RouteNameScreen extends FlatScreen {
 
 	private void save() {
 		GameCompat.setScreen(minecraft, parent);
-		onSave.accept(new Answer(name.strip(), author == null ? "" : author.strip(), icon, area, loop));
+		onSave.accept(new Answer(name.strip(), author == null ? "" : author.strip(), icon, area, loop, points));
 	}
 
 	private void delete() {
