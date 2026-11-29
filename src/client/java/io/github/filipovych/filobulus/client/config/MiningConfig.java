@@ -28,14 +28,6 @@ public final class MiningConfig {
 	@Comment("Ping gliding: a small cue near the crosshair from the tick the server breaks the block, before you see it go, so you can move to the next one. The tick count is learned from the blocks you break, so it stays right after Hypixel's high-ping mining changes.")
 	public static boolean swapCue = true;
 
-	@ConfigEntry(id = "swapCombo", translation = "filobulus.config.mining.swapCombo")
-	@Comment("A style meter for ping gliding: every block you leave between its server break and the moment you see it go adds to the combo and climbs the ranks, leaving one too early breaks it, and a few seconds without a swap lets it fall. Needs the Stats widget in /tab. Only in the Glacite Tunnels and mineshafts.")
-	public static boolean swapCombo = true;
-
-	@ConfigEntry(id = "comboSounds", translation = "filobulus.config.mining.comboSounds")
-	@Comment("Play a rising sound on every rank up of the swap combo and one when it breaks. Pick them on the Sounds page.")
-	public static boolean comboSounds = true;
-
 	@ConfigEntry(id = "cold", translation = "filobulus.config.mining.cold")
 	@Comment("Show your cold on the mining panel with how long until 100 at the rate it is going up. Reads Cold from the sidebar.")
 	public static boolean cold = true;
@@ -84,26 +76,6 @@ public final class MiningConfig {
 	@ConfigEntry(id = "swapHudScale")
 	@ConfigOption.Hidden
 	public static float swapHudScale = 1f;
-
-	@ConfigEntry(id = "comboHudAnchorX")
-	@ConfigOption.Hidden
-	public static HudAnchor comboHudAnchorX = HudAnchor.CENTRE;
-
-	@ConfigEntry(id = "comboHudX")
-	@ConfigOption.Hidden
-	public static int comboHudX = 0;
-
-	@ConfigEntry(id = "comboHudAnchorY")
-	@ConfigOption.Hidden
-	public static HudAnchor comboHudAnchorY = HudAnchor.CENTRE;
-
-	@ConfigEntry(id = "comboHudY")
-	@ConfigOption.Hidden
-	public static int comboHudY = 48;
-
-	@ConfigEntry(id = "comboHudScale")
-	@ConfigOption.Hidden
-	public static float comboHudScale = 1f;
 
 	private MiningConfig() {
 	}

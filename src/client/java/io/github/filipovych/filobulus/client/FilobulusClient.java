@@ -17,7 +17,6 @@ import io.github.filipovych.filobulus.client.hud.Hud;
 import io.github.filipovych.filobulus.client.journal.JournalStore;
 import io.github.filipovych.filobulus.client.journal.ShaftLog;
 import io.github.filipovych.filobulus.client.journal.WrappedNotice;
-import io.github.filipovych.filobulus.client.mining.ComboWatch;
 import io.github.filipovych.filobulus.client.mining.MiningWatch;
 import io.github.filipovych.filobulus.client.profit.ProfitControls;
 import io.github.filipovych.filobulus.client.profit.ProfitStore;
@@ -64,7 +63,6 @@ public final class FilobulusClient implements ClientModInitializer {
 	private static final BazaarPrices PRICES = new BazaarPrices();
 	private static ProfitWatch profit;
 	private static MiningWatch mining;
-	private static ComboWatch combo;
 	private static SoundBoard sounds;
 	private static ColdWatch cold;
 	private static AchievementWatch achievements;
@@ -133,8 +131,6 @@ public final class FilobulusClient implements ClientModInitializer {
 		ProfitControls.register();
 		mining = new MiningWatch();
 		mining.register();
-		combo = new ComboWatch(dir.resolve("combo.json"));
-		combo.load();
 		WrappedNotice wrapped = new WrappedNotice(dir.resolve("wrapped.txt"));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			Guard.run("route tracker", () -> tracker.tick(minecraft));
@@ -147,7 +143,6 @@ public final class FilobulusClient implements ClientModInitializer {
 			Guard.run("portal", () -> portal.tick(minecraft));
 			Guard.run("achievements", () -> achievements.tick(minecraft));
 			Guard.run("mining", () -> mining.tick(minecraft));
-			Guard.run("combo", () -> combo.tick(minecraft));
 			Guard.run("wrapped", () -> wrapped.tick(minecraft));
 			Guard.run("jasper moment", JasperHud::tick);
 			Guard.run("corpse reveal", CrackHud::tick);
@@ -156,7 +151,6 @@ public final class FilobulusClient implements ClientModInitializer {
 		ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> {
 			shaftLog.close();
 			profit.close();
-			combo.close();
 		});
 		LevelRenderEvents.BEFORE_GIZMOS.register(RouteRenderer::draw);
 		Hud.register();
@@ -210,10 +204,6 @@ public final class FilobulusClient implements ClientModInitializer {
 
 	public static MiningWatch mining() {
 		return mining;
-	}
-
-	public static ComboWatch combo() {
-		return combo;
 	}
 
 	public static ProfitWatch profit() {
