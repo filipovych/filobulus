@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 // the download runs on its own thread, the game only ever looks a price up in the map
 public final class BazaarPrices implements PriceSource {
 	private static final URI BAZAAR = URI.create("https://api.hypixel.net/v2/skyblock/bazaar");
-	private static final long FRESH_MILLIS = 5 * 60_000;
+	private static final long FRESH_MILLIS = 2 * 60_000;
 	private static final long RETRY_MILLIS = 60_000;
 
 	private record Price(double buy, double sell) {
@@ -96,27 +96,56 @@ public final class BazaarPrices implements PriceSource {
 		return Map.copyOf(found);
 	}
 
-	// buyPrice is what buying at once costs, sellPrice what selling at once gives
+	// the prices come from the top of the order book, like the other mods do it
+	// sell_summary holds the buy orders, its best one is what selling at once gives
+	// buy_summary holds the sell offers, its best one is what buying at once costs
+	// quick_status is an average over many orders and only stands in when a side has no order
 	private static Price product(JsonReader reader) throws IOException {
 		double buy = 0;
 		double sell = 0;
+		double averageBuy = 0;
+		double averageSell = 0;
 		reader.beginObject();
 		while (reader.hasNext()) {
-			if (!reader.nextName().equals("quick_status")) {
-				reader.skipValue();
-				continue;
+			switch (reader.nextName()) {
+				case "sell_summary" -> sell = best(reader);
+				case "buy_summary" -> buy = best(reader);
+				case "quick_status" -> {
+					reader.beginObject();
+					while (reader.hasNext()) {
+						switch (reader.nextName()) {
+							case "buyPrice" -> averageBuy = reader.nextDouble();
+							case "sellPrice" -> averageSell = reader.nextDouble();
+							default -> reader.skipValue();
+						}
+					}
+					reader.endObject();
+				}
+				default -> reader.skipValue();
 			}
+		}
+		reader.endObject();
+		return new Price(buy > 0 ? buy : averageBuy, sell > 0 ? sell : averageSell);
+	}
+
+	// the first order of a summary is the best one, 0 when there is none
+	private static double best(JsonReader reader) throws IOException {
+		double price = 0;
+		boolean first = true;
+		reader.beginArray();
+		while (reader.hasNext()) {
 			reader.beginObject();
 			while (reader.hasNext()) {
-				switch (reader.nextName()) {
-					case "buyPrice" -> buy = reader.nextDouble();
-					case "sellPrice" -> sell = reader.nextDouble();
-					default -> reader.skipValue();
+				if (first && reader.nextName().equals("pricePerUnit")) {
+					price = reader.nextDouble();
+				} else {
+					reader.skipValue();
 				}
 			}
 			reader.endObject();
+			first = false;
 		}
-		reader.endObject();
-		return new Price(buy, sell);
+		reader.endArray();
+		return price;
 	}
 }
