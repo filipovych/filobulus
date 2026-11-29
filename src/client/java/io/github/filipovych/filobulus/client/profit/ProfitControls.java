@@ -39,6 +39,9 @@ public final class ProfitControls {
 	}
 
 	private static long resetAskedAt;
+	// a press on one of our buttons was kept from the inventory, its release has to be kept from it too
+	// or the game takes it as a click with whatever is on the cursor
+	private static boolean pressKept;
 
 	private ProfitControls() {
 	}
@@ -66,7 +69,15 @@ public final class ProfitControls {
 						}
 					}
 				});
+				pressKept = hit[0];
 				return !hit[0];
+			});
+			ScreenMouseEvents.allowMouseRelease(screen).register((shown, event) -> {
+				if (event.button() != InputConstants.MOUSE_BUTTON_LEFT || !pressKept) {
+					return true;
+				}
+				pressKept = false;
+				return false;
 			});
 		});
 	}
